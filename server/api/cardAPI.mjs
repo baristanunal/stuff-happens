@@ -3,12 +3,24 @@ import * as cardDAO from "../dao/cardDAO.mjs";
 
 const router = express.Router();
 
-router.get("/", async (req, res) => {
+// Get card by ID
+router.get("/:id", async (req, res, next) => {
+  try {
+    const card = await cardDAO.getCardById(req.params.id);
+    if (!card) return res.status(404).json({ error: "Card not found" });
+    res.json(card);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Get all cards (admin/debug)
+router.get("/", async (req, res, next) => {
   try {
     const cards = await cardDAO.getAllCards();
     res.json(cards);
   } catch (err) {
-    res.status(500).json({ error: "Failed to retrieve cards." });
+    next(err);
   }
 });
 

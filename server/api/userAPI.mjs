@@ -8,7 +8,7 @@ router.post("/login", async (req, res, next) => {
   const { email, password } = req.body;
 
   try {
-    const user = await userDAO.getUser(email, password);
+    const user = await userDAO.getUserByEmail(email, password);
     if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
     req.login(user, (err) => {
@@ -16,7 +16,7 @@ router.post("/login", async (req, res, next) => {
       return res.json(user);
     });
   } catch (err) {
-    return res.status(500).json({ error: "Authentication error." });
+    next(err);
   }
 });
 

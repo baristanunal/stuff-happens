@@ -3,47 +3,64 @@ import * as gameDAO from "../dao/gameDAO.mjs";
 
 const router = express.Router();
 
-// Get all games for a user
-router.get("/user/:userId", async (req, res) => {
+// Create a new game
+router.post("/", async (req, res, next) => {
   try {
-    const games = await gameDAO.getGamesByUserId(req.params.userId);
-    res.json(games);
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+    const gameId = await gameDAO.createGame(userId);
+    res.status(201).json({ gameId });
   } catch (err) {
-    res.status(500).json({ error: "Failed to get games for user." });
+    next(err);
   }
 });
 
-// Get a specific game by id (including rounds)
-router.get("/:gameId", async (req, res) => {
+// End a game
+router.post("/:id/end", async (req, res, next) => {
   try {
-    const game = await gameDAO.getGameWithRounds(req.params.gameId);
-    if (!game) return res.status(404).json({ error: "Game not found." });
+    const { result, totalCards } = req.body;
+    await gameDAO.endGame(req.params.id, result, totalCards);
+    res.status(200).json({ message: "Game ended" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Get one game by ID
+router.get("/:id", async (req, res, next) => {
+  try {
+    const game = await gameDAO.getGameById(req.params.id);
+    if (!game) return res.status(404).json({ error: "Game not found" });
     res.json(game);
   } catch (err) {
-    res.status(500).json({ error: "Failed to get game." });
+    next(err);
   }
 });
 
-// Create a new game
-router.post("/", async (req, res) => {
+// Get all games by current user
+router.get("/", async (req, res, next) => {
   try {
-    const gameId = await gameDAO.createGame(req.body.userId);
-    res.status(201).json({ id: gameId });
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+    const games = await gameDAO.getGamesByUser(userId);
+    res.json(games);
   } catch (err) {
-    res.status(500).json({ error: "Failed to create game." });
+    next(err);
   }
 });
 
-// Update a game (e.g. mark as won/lost)
-router.put("/:gameId", async (req, res) => {
+// Get games + rounds for user
+router.get("/with-rounds", async (req, res, next) => {
   try {
-    const changes = await gameDAO.updateGameResult(
-      req.params.gameId,
-      req.body.won
-    );
-    res.json({ changes });
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+    const gamesWithRounds = await gameDAO.getGamesWithRoundsByUser(userId);
+    res.json(gamesWithRounds);
   } catch (err) {
-    res.status(500).json({ error: "Failed to update game result." });
+    next(err);
   }
 });
 
