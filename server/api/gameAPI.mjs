@@ -1,10 +1,11 @@
 import express from "express";
 import * as gameDAO from "../dao/gameDAO.mjs";
+import { isLoggedIn } from "../middleware/authCheck.mjs";
 
 const router = express.Router();
 
 // Create a new game
-router.post("/", async (req, res, next) => {
+router.post("/", isLoggedIn, async (req, res, next) => {
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Not authenticated" });
@@ -17,7 +18,7 @@ router.post("/", async (req, res, next) => {
 });
 
 // End a game
-router.post("/:id/end", async (req, res, next) => {
+router.post("/:id/end", isLoggedIn, async (req, res, next) => {
   try {
     const { result, totalCards } = req.body;
     await gameDAO.endGame(req.params.id, result, totalCards);
@@ -28,7 +29,7 @@ router.post("/:id/end", async (req, res, next) => {
 });
 
 // Get one game by ID
-router.get("/:id", async (req, res, next) => {
+router.get("/:id", isLoggedIn, async (req, res, next) => {
   try {
     const game = await gameDAO.getGameById(req.params.id);
     if (!game) return res.status(404).json({ error: "Game not found" });
@@ -39,7 +40,7 @@ router.get("/:id", async (req, res, next) => {
 });
 
 // Get all games by current user
-router.get("/", async (req, res, next) => {
+router.get("/", isLoggedIn, async (req, res, next) => {
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Not authenticated" });
@@ -52,7 +53,7 @@ router.get("/", async (req, res, next) => {
 });
 
 // Get games + rounds for user
-router.get("/with-rounds", async (req, res, next) => {
+router.get("/with-rounds", isLoggedIn, async (req, res, next) => {
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Not authenticated" });

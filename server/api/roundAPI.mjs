@@ -1,5 +1,6 @@
 import express from "express";
 import roundDAO from "../dao/roundDAO.mjs";
+import { isLoggedIn } from "../middleware/authCheck.mjs";
 
 const router = express.Router();
 
