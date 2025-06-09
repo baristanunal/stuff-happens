@@ -2,7 +2,7 @@ import express from "express";
 import morgan from "morgan";
 import cors from "cors";
 import session from "express-session";
-import passport from "./auth/passport.mjs";
+import passport from "./middleware/passport.mjs";
 import "./db/setup.mjs";
 
 import apiRoutes from "./api/index.mjs"; // Central router entry

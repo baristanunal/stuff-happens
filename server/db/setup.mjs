@@ -273,9 +273,10 @@ const cardData = [
 ];
 
 const runSetup = async () => {
-  const db = await dbPromise;
+  try {
+    const db = await dbPromise;
 
-  await db.exec(`
+    await db.exec(`
     DROP TABLE IF EXISTS users;
     DROP TABLE IF EXISTS cards;
     DROP TABLE IF EXISTS games;
@@ -292,7 +293,7 @@ const runSetup = async () => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       image TEXT NOT NULL,
-      index REAL NOT NULL UNIQUE
+      cardIndex REAL NOT NULL UNIQUE
     );
 
     CREATE TABLE games (
@@ -315,50 +316,52 @@ const runSetup = async () => {
     );
   `);
 
-  for (const card of cardData) {
-    await db.run(`INSERT INTO cards (title, image, index) VALUES (?, ?, ?)`, [
-      card.title,
-      card.image,
-      card.index,
-    ]);
-  }
-
-  for (const user of users) {
-    const salt = await bcrypt.genSalt(10);
-    const hash = await bcrypt.hash(user.password, salt);
-    const result = await db.run(
-      `INSERT INTO users (username, hash, salt) VALUES (?, ?, ?)`,
-      [user.username, hash, salt]
-    );
-
-    const userId = result.lastID;
-
-    if (user.hasGames) {
-      const game = await db.run(
-        `INSERT INTO games (userId, result) VALUES (?, ?)`,
-        [userId, "win"]
+    for (const card of cardData) {
+      await db.run(
+        `INSERT INTO cards (title, image, cardIndex) VALUES (?, ?, ?)`,
+        [card.title, card.image, card.index]
       );
-      const gameId = game.lastID;
+    }
 
-      // Add 3 initial "given" cards
-      for (let i = 0; i < 3; i++) {
-        await db.run(
-          `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, ?, ?, ?)`,
-          [gameId, i + 1, 0, "given"]
-        );
-      }
+    for (const user of users) {
+      const salt = await bcrypt.genSalt(10);
+      const hash = await bcrypt.hash(user.password, salt);
+      const result = await db.run(
+        `INSERT INTO users (username, hash, salt) VALUES (?, ?, ?)`,
+        [user.username, hash, salt]
+      );
 
-      // Add 3 "won" cards
-      for (let i = 3; i < 6; i++) {
-        await db.run(
-          `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, ?, ?, ?, ?)`,
-          [gameId, i + 1, i - 2, "won", i] // roundNumber starts from 1
+      const userId = result.lastID;
+
+      if (user.hasGames) {
+        const game = await db.run(
+          `INSERT INTO games (userId, result) VALUES (?, ?)`,
+          [userId, "win"]
         );
+        const gameId = game.lastID;
+
+        // Add 3 initial "given" cards
+        for (let i = 0; i < 3; i++) {
+          await db.run(
+            `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, ?, ?, ?)`,
+            [gameId, i + 1, 0, "given"]
+          );
+        }
+
+        // Add 3 "won" cards
+        for (let i = 3; i < 6; i++) {
+          await db.run(
+            `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, ?, ?, ?, ?)`,
+            [gameId, i + 1, i - 2, "won", i] // roundNumber starts from 1
+          );
+        }
       }
     }
-  }
 
-  console.log("DB initialized.");
+    console.log("DB initialized.");
+  } catch (err) {
+    console.error("DB setup error:", err);
+  }
 };
 
 runSetup();

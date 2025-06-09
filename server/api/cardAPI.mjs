@@ -15,7 +15,7 @@ router.get("/:id", async (req, res, next) => {
 });
 
 // Get all cards (admin/debug)
-router.get("/", async (req, res, next) => {
+router.get("/", async (_req, res, next) => {
   try {
     const cards = await cardDAO.getAllCards();
     res.json(cards);

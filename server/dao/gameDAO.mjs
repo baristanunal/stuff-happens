@@ -1,5 +1,5 @@
 import db from "../db/database.mjs";
-import { Game } from "../models/GameModel.mjs";
+import { Game } from "../models/models.mjs";
 
 export function createGame(userId) {
   return new Promise((resolve, reject) => {

@@ -1,6 +1,5 @@
 import db from "../db/database.mjs";
 import crypto from "crypto";
-import { User } from "../models/UserModel.mjs";
 
 export function getUserByEmail(email, password) {
   return new Promise((resolve, reject) => {

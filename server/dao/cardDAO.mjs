@@ -1,5 +1,5 @@
 import db from "../db/database.mjs";
-import { Card } from "../models/CardModel.mjs";
+import { Card } from "../models/models.mjs";
 
 export function getCardById(cardId) {
   return new Promise((resolve, reject) => {

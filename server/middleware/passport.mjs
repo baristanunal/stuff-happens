@@ -1,6 +1,6 @@
 import passport from "passport";
 import LocalStrategy from "passport-local";
-import { getUser } from "../dao/userDAO.mjs";
+import { getUserByEmail as getUser } from "../dao/userDAO.mjs";
 
 passport.use(
   new LocalStrategy({ usernameField: "email" }, async function verify(

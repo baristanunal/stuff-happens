@@ -1,5 +1,5 @@
 import db from "../db/database.mjs";
-import { Round } from "../models/RoundModel.mjs";
+import { Round } from "../models/models.mjs";
 
 export function createInitialRounds(gameId, cardIds) {
   return Promise.all(

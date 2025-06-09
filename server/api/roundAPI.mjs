@@ -1,11 +1,11 @@
 import express from "express";
-import roundDAO from "../dao/roundDAO.mjs";
 import { isLoggedIn } from "../middleware/authCheck.mjs";
+import * as roundDAO from "../dao/roundDAO.mjs";
 
 const router = express.Router();
 
 // Create initial rounds (round 0) — expects an array of cardIds
-router.post("/initial", async (req, res, next) => {
+router.post("/initial", isLoggedIn, async (req, res, next) => {
   try {
     const { gameId, cardIds } = req.body;
     await roundDAO.createInitialRounds(gameId, cardIds);
@@ -16,7 +16,7 @@ router.post("/initial", async (req, res, next) => {
 });
 
 // Draw a new card (not yet played)
-router.get("/draw/:gameId", async (req, res, next) => {
+router.get("/draw/:gameId", isLoggedIn, async (req, res, next) => {
   try {
     const card = await roundDAO.drawNewCard(req.params.gameId);
     if (!card) return res.status(404).json({ error: "No cards left to draw" });
@@ -27,7 +27,7 @@ router.get("/draw/:gameId", async (req, res, next) => {
 });
 
 // Create a new round (not initial)
-router.post("/", async (req, res, next) => {
+router.post("/", isLoggedIn, async (req, res, next) => {
   try {
     const { gameId, cardId, roundNumber } = req.body;
     const roundId = await roundDAO.createRound(gameId, cardId, roundNumber);
@@ -38,7 +38,7 @@ router.post("/", async (req, res, next) => {
 });
 
 // Update round outcome
-router.patch("/:roundId", async (req, res, next) => {
+router.patch("/:roundId", isLoggedIn, async (req, res, next) => {
   try {
     const { guessedCorrectly, guessedPosition } = req.body;
     await roundDAO.updateRoundOutcome(
@@ -53,7 +53,7 @@ router.patch("/:roundId", async (req, res, next) => {
 });
 
 // Get all rounds in a game
-router.get("/game/:gameId", async (req, res, next) => {
+router.get("/game/:gameId", isLoggedIn, async (req, res, next) => {
   try {
     const rounds = await roundDAO.getRoundsByGame(req.params.gameId);
     res.json(rounds);
@@ -63,7 +63,7 @@ router.get("/game/:gameId", async (req, res, next) => {
 });
 
 // Get played card IDs for game
-router.get("/played/:gameId", async (req, res, next) => {
+router.get("/played/:gameId", isLoggedIn, async (req, res, next) => {
   try {
     const ids = await roundDAO.getPlayedCardIdsForGame(req.params.gameId);
     res.json(ids);
@@ -73,7 +73,7 @@ router.get("/played/:gameId", async (req, res, next) => {
 });
 
 // Get failed attempt count
-router.get("/failures/:gameId", async (req, res, next) => {
+router.get("/failures/:gameId", isLoggedIn, async (req, res, next) => {
   try {
     const count = await roundDAO.getFailedAttemptsCount(req.params.gameId);
     res.json({ failedAttempts: count });
@@ -83,7 +83,7 @@ router.get("/failures/:gameId", async (req, res, next) => {
 });
 
 // Get next round number
-router.get("/next-number/:gameId", async (req, res, next) => {
+router.get("/next-number/:gameId", isLoggedIn, async (req, res, next) => {
   try {
     const number = await roundDAO.getNextRoundNumber(req.params.gameId);
     res.json({ nextRoundNumber: number });
