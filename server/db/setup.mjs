@@ -6,11 +6,271 @@ const users = [
   { username: "bob", password: "test123", hasGames: false },
 ];
 
-const cardData = Array.from({ length: 50 }, (_, i) => ({
-  title: `Horrible Situation #${i + 1}`,
-  image: `image${i + 1}.jpg`,
-  index: i * 2 + 1, // Unique and spaced by at least 0.5
-}));
+const cardData = [
+  {
+    title:
+      "They say 'I love you' for the first time... right after sex. With a smirk.",
+    image: "image#1",
+    index: 1,
+  },
+  {
+    title: "You went in for a kiss. They went for a hug.",
+    image: "image#2",
+    index: 2,
+  },
+  {
+    title: "You confessed your crush. They thought it was a joke and laughed.",
+    image: "image#3",
+    index: 4,
+  },
+  {
+    title:
+      "They only talk about their day… in voice notes longer than 7 minutes.",
+    image: "image#4",
+    index: 5,
+  },
+  {
+    title:
+      "Your partner gives you a pet name… and it’s the same one they gave their dog.",
+    image: "image#5",
+    index: 7,
+  },
+  {
+    title: "They always post food pics. Never you.",
+    image: "image#6",
+    index: 9,
+  },
+  {
+    title: "You sent a spicy pic. It was left on 'read' for 12 hours.",
+    image: "image#7",
+    index: 11,
+  },
+  {
+    title: "They’ve never introduced you as their partner. Only as 'a friend'.",
+    image: "image#8",
+    index: 12,
+  },
+  {
+    title: "They say you remind them of their ex… in a concerning tone.",
+    image: "image#9",
+    index: 14,
+  },
+  {
+    title:
+      "You spent hours crafting a romantic text. They replied with a meme.",
+    image: "image#10",
+    index: 17,
+  },
+  {
+    title: "You finally meet their friends. They don’t know you exist.",
+    image: "image#11",
+    index: 18,
+  },
+  {
+    title: "They always dodge taking photos with you.",
+    image: "image#12",
+    index: 20,
+  },
+  {
+    title: "They asked if your parents are as clingy as you.",
+    image: "image#13",
+    index: 21,
+  },
+  {
+    title: "They canceled your date. To go to their ex’s party.",
+    image: "image#14",
+    index: 24,
+  },
+  {
+    title: "They gave you a mixtape. It had their ex’s name on it.",
+    image: "image#15",
+    index: 27,
+  },
+  {
+    title: "They said 'I’d never date someone like you'... while dating you.",
+    image: "image#16",
+    index: 30,
+  },
+  {
+    title: "They laugh during your heartfelt confession.",
+    image: "image#17",
+    index: 32,
+  },
+  {
+    title: "They still wear the hoodie their ex gave them.",
+    image: "image#18",
+    index: 34,
+  },
+  {
+    title: "They said your dreams were 'too much for someone like you'.",
+    image: "image#19",
+    index: 36,
+  },
+  {
+    title: "They said you’re 'too nice' to love properly.",
+    image: "image#20",
+    index: 39,
+  },
+  {
+    title:
+      "They posted a TikTok: 'How to know you're settling' — with you in frame.",
+    image: "image#21",
+    index: 41,
+  },
+  {
+    title: "They ask to open the relationship… during your anniversary dinner.",
+    image: "image#22",
+    index: 44,
+  },
+  {
+    title:
+      "You prepared a romantic date. They showed up high and forgot your name.",
+    image: "image#23",
+    index: 46,
+  },
+  {
+    title: "They gave you a gift… it was clearly regifted.",
+    image: "image#24",
+    index: 48,
+  },
+  {
+    title: "You found a 'breakup playlist' they’ve been curating for months.",
+    image: "image#25",
+    index: 51,
+  },
+  {
+    title: "They ask for a break… right after you buy concert tickets.",
+    image: "image#26",
+    index: 53,
+  },
+  {
+    title:
+      "They left you a note saying 'We need to talk' and then went on vacation.",
+    image: "image#27",
+    index: 56,
+  },
+  {
+    title: "They asked you to take down every photo you posted together.",
+    image: "image#28",
+    index: 58,
+  },
+  {
+    title: "They live-tweeted your breakup in real time.",
+    image: "image#29",
+    index: 61,
+  },
+  {
+    title: "You discover their secret finsta. It's 90% rants about you.",
+    image: "image#30",
+    index: 63,
+  },
+  {
+    title: "They broke up with you… via playlist.",
+    image: "image#31",
+    index: 65,
+  },
+  {
+    title:
+      "They told you they had 'a weird dream' — it was about cheating on you and enjoying it.",
+    image: "image#32",
+    index: 67,
+  },
+  {
+    title: "They only ever talk dirty in third person.",
+    image: "image#33",
+    index: 70,
+  },
+  {
+    title: "They told their mom you were 'just a phase'.",
+    image: "image#34",
+    index: 72,
+  },
+  {
+    title: "They said their therapist thinks you're the problem.",
+    image: "image#35",
+    index: 74,
+  },
+  {
+    title:
+      "They never told you they were seeing someone else — they just introduced you to her.",
+    image: "image#36",
+    index: 76,
+  },
+  {
+    title:
+      "They accidentally sent you screenshots of your own texts. With commentary.",
+    image: "image#37",
+    index: 78,
+  },
+  {
+    title: "You were the third wheel in your own relationship.",
+    image: "image#38",
+    index: 80,
+  },
+  {
+    title: "You walked in on them rehearsing a breakup speech.",
+    image: "image#39",
+    index: 82,
+  },
+  {
+    title: "They confessed they cheated… at your birthday party.",
+    image: "image#40",
+    index: 84,
+  },
+  {
+    title: "You found a box under their bed. Full of mementos from their ex.",
+    image: "image#41",
+    index: 86,
+  },
+  {
+    title: "They proposed. You said yes. Turns out it was a dare.",
+    image: "image#42",
+    index: 88,
+  },
+  {
+    title:
+      "They asked you to pretend you're single. Because their ex is in town.",
+    image: "image#43",
+    index: 89,
+  },
+  {
+    title: "They ghosted you after meeting your parents.",
+    image: "image#44",
+    index: 90,
+  },
+  {
+    title: "They were engaged the whole time. You found out at their wedding.",
+    image: "image#45",
+    index: 92,
+  },
+  {
+    title: "You found out they cheated… with your roommate… in your bed.",
+    image: "image#46",
+    index: 93,
+  },
+  {
+    title: "You called your partner by your 5-year-long ex-partner's name.",
+    image: "image#47",
+    index: 95,
+  },
+  {
+    title: "They broke up with you because their psychic told them to.",
+    image: "image#48",
+    index: 96,
+  },
+  {
+    title:
+      "They filmed your breakup and posted it as 'emotional closure content'.",
+    image: "image#49",
+    index: 98,
+  },
+  {
+    title:
+      "They listed you as an emergency contact. Then ghosted you for a month.",
+    image: "image#50",
+    index: 99,
+  },
+];
 
 const runSetup = async () => {
   const db = await dbPromise;
