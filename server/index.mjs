@@ -5,15 +5,21 @@ import session from "express-session";
 import passport from "passport";
 import LocalStrategy from "passport-local";
 
+import "./db/setup.mjs"; // Automatically run setup at server start
+
 import gatewayRoutes from "./api/gatewayAPI.mjs";
 import sensorRoutes from "./api/sensorAPI.mjs";
 import measurementRoutes from "./api/measurementAPI.mjs";
 import userRoutes from "./api/userAPI.mjs";
+import { errorHandler } from "./middleware/errorHandler.mjs"; // 🆕 Import error middleware
 
 import { getUser } from "./dao/userDAO.mjs";
 
 const app = express();
 const port = 3001;
+
+// Images
+app.use("/images", express.static("images"));
 
 // Middleware
 app.use(express.json());
@@ -51,11 +57,14 @@ passport.use(
 passport.serializeUser((user, cb) => cb(null, user));
 passport.deserializeUser((user, cb) => cb(null, user));
 
-// Mount routes
+// Register route handlers
 app.use("/api/gateways", gatewayRoutes);
 app.use("/api/sensors", sensorRoutes);
 app.use("/api/measurements", measurementRoutes);
 app.use("/api/users", userRoutes);
+
+// Add error-handling middleware last
+app.use(errorHandler); // 🔥 Handles all errors centrally
 
 // Start server
 app.listen(port, () => {
