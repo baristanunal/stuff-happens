@@ -1,5 +1,5 @@
 import dbPromise from "../db/database.mjs";
-import crypto from "crypto";
+import bcrypt from "bcrypt";
 import { User } from "../models/models.mjs";
 
 export async function getUserByUsername(username, password) {
@@ -10,25 +10,12 @@ export async function getUserByUsername(username, password) {
 
   if (!row) return false;
 
-  const salt = row.salt;
-  const db_hashedPassword = row.hash;
+  const db_hashedPassword = row.hash; // bcrypt hash string (including salt inside)
 
-  // Promisify crypto.scrypt to await it
-  const hashedPassword = await new Promise((resolve, reject) => {
-    crypto.scrypt(password, salt, 32, (err, derivedKey) => {
-      if (err) reject(err);
-      else resolve(derivedKey);
-    });
-  });
-
-  const match = crypto.timingSafeEqual(
-    Buffer.from(db_hashedPassword, "hex"),
-    hashedPassword
-  );
-
+  const match = await bcrypt.compare(password, db_hashedPassword);
   if (!match) return false;
 
-  return new User(row.id, row.username, db_hashedPassword);
+  return new User(row.id, row.username, row.hash);
 }
 
 export async function getUserById(id) {
