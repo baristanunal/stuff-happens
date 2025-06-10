@@ -1,5 +1,11 @@
 import dayjs from "dayjs";
 
+function User(id, username, passwordHash) {
+  this.id = id;
+  this.username = username;
+  this.passwordHash = passwordHash; // optional, if preloaded with user data
+}
+
 function Card(id, name, image, index) {
   this.id = id;
   this.name = name;
@@ -24,4 +30,4 @@ function Round(id, gameId, roundNumber, cardId, result, guessedIndex) {
   this.guessedIndex = guessedIndex; // null if initial or lost due to timeout
 }
 
-export { Card, Game, Round };
+export { User, Card, Game, Round };

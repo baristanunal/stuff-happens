@@ -5,10 +5,10 @@ const router = express.Router();
 
 // Login
 router.post("/login", async (req, res, next) => {
-  const { email, password } = req.body;
+  const { username, password } = req.body;
 
   try {
-    const user = await userDAO.getUserByEmail(email, password);
+    const user = await userDAO.getUserByUsername(username, password);
     if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
     req.login(user, (err) => {
