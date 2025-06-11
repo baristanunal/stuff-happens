@@ -1,25 +1,30 @@
+// server/dao/cardDAO.mjs
+
 import dbPromise from "../db/database.mjs";
 import { Card } from "../models/models.mjs";
 
 /**
  * Retrieves a single card by its ID.
- * @param {number} cardId - The ID of the card to retrieve.
- * @returns {Promise<Card|undefined>} A promise that resolves to a Card object or undefined if not found.
  */
 export async function getCardById(cardId) {
   const db = await dbPromise;
-  const sql = "SELECT * FROM card WHERE id = ?";
+  const sql = "SELECT * FROM cards WHERE id = ?";
   const row = await db.get(sql, [cardId]);
-  return row ? new Card(row.id, row.text, row.category) : undefined;
+  // FIX: Use row.title, row.image, and row.cardIndex to match the DB schema and Card model.
+  return row
+    ? new Card(row.id, row.title, row.image, row.cardIndex)
+    : undefined;
 }
 
 /**
  * Retrieves all cards from the database.
- * @returns {Promise<Card[]>} A promise that resolves to an array of Card objects.
  */
 export async function getAllCards() {
   const db = await dbPromise;
-  const sql = "SELECT * FROM card";
+  const sql = "SELECT * FROM cards";
   const rows = await db.all(sql);
-  return rows.map((row) => new Card(row.id, row.text, row.category));
+  // FIX: Use row.title, row.image, and row.cardIndex to match the DB schema and Card model.
+  return rows.map(
+    (row) => new Card(row.id, row.title, row.image, row.cardIndex)
+  );
 }

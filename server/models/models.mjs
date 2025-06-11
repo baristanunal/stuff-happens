@@ -1,9 +1,8 @@
 import dayjs from "dayjs";
 
-function User(id, username, passwordHash) {
+function User(id, username) {
   this.id = id;
   this.username = username;
-  this.passwordHash = passwordHash; // optional, if preloaded with user data
 }
 
 function Card(id, name, image, index) {

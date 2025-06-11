@@ -1,3 +1,5 @@
+// server/db/setup.mjs
+
 import dbPromise from "./database.mjs";
 import bcrypt from "bcrypt";
 
@@ -7,6 +9,7 @@ const users = [
 ];
 
 const cardData = [
+  /* ... card data remains the same ... */
   {
     title:
       "They say 'I love you' for the first time... right after sex. With a smirk.",
@@ -46,7 +49,7 @@ const cardData = [
     index: 11,
   },
   {
-    title: "They’ve never introduced you as their partner. Only as 'a friend'.",
+    title: "They’ve neverintroduced you as their partner. Only as 'a friend'.",
     image: "image#8",
     index: 12,
   },
@@ -298,9 +301,11 @@ const runSetup = async () => {
 
     CREATE TABLE games (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      userId INTEGER,
-      startedAt TEXT DEFAULT CURRENT_TIMESTAMP,
-      result TEXT CHECK(result IN ('win', 'lose')) NOT NULL,
+      userId INTEGER NOT NULL,
+      startTime TEXT DEFAULT CURRENT_TIMESTAMP,
+      status TEXT NOT NULL CHECK(status IN ('ongoing', 'finished')),
+      result TEXT CHECK(result IN ('won', 'lost')),
+      totalCards INTEGER,
       FOREIGN KEY(userId) REFERENCES users(id)
     );
 
@@ -335,8 +340,8 @@ const runSetup = async () => {
 
       if (user.hasGames) {
         const game = await db.run(
-          `INSERT INTO games (userId, result) VALUES (?, ?)`,
-          [userId, "win"]
+          `INSERT INTO games (userId, status, result, totalCards) VALUES (?, ?, ?, ?)`,
+          [userId, "finished", "won", 6]
         );
         const gameId = game.lastID;
 
@@ -352,7 +357,7 @@ const runSetup = async () => {
         for (let i = 3; i < 6; i++) {
           await db.run(
             `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, ?, ?, ?, ?)`,
-            [gameId, i + 1, i - 2, "won", i] // roundNumber starts from 1
+            [gameId, i + 1, i - 2, "won", i]
           );
         }
       }

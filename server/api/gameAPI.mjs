@@ -1,3 +1,5 @@
+// server/api/gameAPI.mjs
+
 import express from "express";
 import * as gameDAO from "../dao/gameDAO.mjs";
 import { isLoggedIn } from "../middleware/authCheck.mjs";
@@ -12,6 +14,19 @@ router.post("/", isLoggedIn, async (req, res, next) => {
 
     const gameId = await gameDAO.createGame(userId);
     res.status(201).json({ gameId });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Get games + rounds for user
+router.get("/with-rounds", isLoggedIn, async (req, res, next) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+    const gamesWithRounds = await gameDAO.getGamesWithRoundsByUser(userId);
+    res.json(gamesWithRounds);
   } catch (err) {
     next(err);
   }
@@ -47,19 +62,6 @@ router.get("/", isLoggedIn, async (req, res, next) => {
 
     const games = await gameDAO.getGamesByUser(userId);
     res.json(games);
-  } catch (err) {
-    next(err);
-  }
-});
-
-// Get games + rounds for user
-router.get("/with-rounds", isLoggedIn, async (req, res, next) => {
-  try {
-    const userId = req.user?.id;
-    if (!userId) return res.status(401).json({ error: "Not authenticated" });
-
-    const gamesWithRounds = await gameDAO.getGamesWithRoundsByUser(userId);
-    res.json(gamesWithRounds);
   } catch (err) {
     next(err);
   }

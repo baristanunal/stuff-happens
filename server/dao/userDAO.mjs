@@ -1,3 +1,5 @@
+// server/dao/userDAO.mjs
+
 import dbPromise from "../db/database.mjs";
 import bcrypt from "bcrypt";
 import { User } from "../models/models.mjs";
@@ -10,12 +12,12 @@ export async function getUserByUsername(username, password) {
 
   if (!row) return false;
 
-  const db_hashedPassword = row.hash; // bcrypt hash string (including salt inside)
+  const db_hashedPassword = row.hash;
 
   const match = await bcrypt.compare(password, db_hashedPassword);
   if (!match) return false;
 
-  return new User(row.id, row.username, row.hash);
+  return new User(row.id, row.username);
 }
 
 export async function getUserById(id) {
@@ -26,5 +28,5 @@ export async function getUserById(id) {
 
   if (!row) return false;
 
-  return new User(row.id, row.username, row.hash);
+  return new User(row.id, row.username);
 }
