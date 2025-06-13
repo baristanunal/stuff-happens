@@ -1,40 +1,49 @@
-import React from "react";
-import { Outlet, useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
+// client/src/layouts/Layout.jsx
 
-const Layout = () => {
+import { Outlet, Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import logo from "../assets/stuff-happens-logo.png"; // Make sure this path is correct
+
+function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  // The component now handles navigation after the logout action is complete.
-  const onLogout = async () => {
-    await logout();
-    navigate("/");
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/"); // Redirect to login page after logout
+    } catch (error) {
+      console.error("Failed to logout:", error);
+      // Optionally handle logout error in the UI
+    }
   };
 
   return (
     <div className="app-container">
-      <header className="app-header">
-        <h1
-          onClick={() => navigate(user ? "/actions" : "/")}
-          style={{ cursor: "pointer" }}
-        >
-          Stuff Happens
-        </h1>
+      <header className="header">
+        <div className="header-logo">
+          <Link to={user ? "/actions" : "/"}>
+            <img
+              src={logo}
+              alt="Stuff Happens Logo"
+              style={{ height: "50px" }}
+            />
+          </Link>
+        </div>
         {user && (
-          <div className="header-user-info">
-            <span>Welcome, {user.username}</span>
-            <button onClick={onLogout} className="button-sm">
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <span>Welcome, {user.username}!</span>
+            <button onClick={handleLogout} className="logout-btn">
               Logout
             </button>
           </div>
         )}
       </header>
-      <main>
+      <main className="main-content">
         <Outlet />
       </main>
     </div>
   );
-};
+}
 
 export default Layout;

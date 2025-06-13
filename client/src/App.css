@@ -1,94 +1,299 @@
-/* --- Login Page Layout --- */
+/* client/src/App.css */
 
-.login-page {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start; /* Aligns items to the top */
-  gap: 3rem; /* Creates space between the two columns */
-  text-align: left; /* Overrides the global text-align: center */
-  width: 100%;
-}
-
-.rules-column {
-  flex: 1; /* Each column takes up equal space */
-  padding-right: 2rem;
-  border-right: 1px solid #ccc; /* Adds a decorative dividing line */
-}
-
-.form-column {
-  flex: 1; /* Each column takes up equal space */
+/* --- General Layout & App Container --- */
+.app-container {
   display: flex;
   flex-direction: column;
-  align-items: center; /* Centers the form and button in the column */
+  min-height: 100vh;
 }
 
-/* --- Form and Button Styling --- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background-color: var(--surface-color);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
 
-.login-form {
-  width: 100%;
-  max-width: 400px;
+.header-logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.header-logo a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding: 2rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Buttons & Forms --- */
+.btn {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--border-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-color-hover);
+}
+
+.btn-secondary {
+  background-color: var(--surface-color);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+  background-color: var(--background-light);
+}
+
+.logout-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.logout-btn:hover {
+  color: var(--accent-red);
 }
 
 .form-group {
-  display: flex;
-  flex-direction: column;
+  margin-bottom: 1.5rem;
+  width: 100%;
 }
 
 .form-group label {
+  display: block;
   margin-bottom: 0.5rem;
-  font-weight: bold;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .form-group input {
+  width: 100%;
   padding: 0.75rem;
-  border-radius: 4px;
-  border: 1px solid #ccc;
   font-size: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background-color: var(--surface-color);
+}
+.form-group input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
 }
 
 .error-message {
-  color: #d9534f; /* A standard red for errors */
-  font-weight: bold;
+  color: var(--accent-red);
+  margin-top: 1rem;
   text-align: center;
 }
 
-.divider {
+/* --- Login Page Layout --- */
+.login-page {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: calc(100vh - 80px); /* Full height minus header */
+  align-items: stretch;
+}
+
+.rules-column {
+  flex: 1;
+  padding: 3rem;
+  background-color: var(--background-dark);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.rules-column h2 {
+  color: var(--text-primary);
+}
+.rules-column ul {
+  list-style-position: inside;
+  padding-left: 1rem;
+}
+.rules-column li {
+  margin-bottom: 0.5rem;
+}
+
+.form-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+.form-container {
   width: 100%;
   max-width: 400px;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.form-container h1 {
+  margin-bottom: 2rem;
+}
+.form-container button {
+  width: 100%;
+  margin-top: 1rem;
+}
+.form-container .or-divider {
   margin: 1.5rem 0;
-  color: #888;
+  color: var(--text-secondary);
 }
 
-.button-primary,
-.button-secondary {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  font-weight: bold;
-  cursor: pointer;
+/* --- Card Component --- */
+.card {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  width: 160px;
+  min-height: 220px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+.card-image {
   width: 100%;
-  max-width: 400px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
 }
 
-.button-primary {
-  background-color: #007bff;
-  color: white;
+.card-title {
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
 }
 
-.button-primary:hover {
-  background-color: #0056b3;
+.card-index {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent-red);
+  margin-top: 0.5rem;
+}
+.card-index.hidden {
+  visibility: hidden;
 }
 
-.button-secondary {
-  background-color: #6c757d;
-  color: white;
+/* --- Actions & History Page --- */
+.actions-page,
+.history-page {
+  text-align: center;
+}
+.actions-container {
+  display: flex;
+  gap: 2rem;
 }
 
-.button-secondary:hover {
-  background-color: #5a6268;
+/* --- Game Page Layout & Components --- */
+.game-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.game-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background-color: var(--surface-color);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+}
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.hud-item span {
+  font-variant-numeric: tabular-nums;
+}
+.timer {
+  color: var(--accent-yellow);
+}
+
+.game-board {
+  margin: 2rem 0;
+}
+.game-lane {
+  display: flex;
+  justify-content: center;
+  align-items: stretch; /* Make cards same height */
+  gap: 1.5rem;
+  padding: 2rem;
+  min-height: 260px;
+  background-color: var(--background-dark);
+  border-radius: var(--border-radius);
+  border: 2px dashed var(--border-color);
+}
+
+.drawn-card-area {
+  margin-top: 2rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* --- Responsive Media Queries --- */
+@media (max-width: 768px) {
+  .login-page {
+    flex-direction: column;
+    height: auto;
+  }
+  .rules-column,
+  .form-column {
+    flex: none;
+    width: 100%;
+  }
+  .actions-container {
+    flex-direction: column;
+  }
+  .game-lane {
+    flex-wrap: wrap; /* Allow cards to wrap on small screens */
+  }
 }

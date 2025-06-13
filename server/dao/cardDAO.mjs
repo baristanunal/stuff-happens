@@ -10,7 +10,6 @@ export async function getCardById(cardId) {
   const db = await dbPromise;
   const sql = "SELECT * FROM cards WHERE id = ?";
   const row = await db.get(sql, [cardId]);
-  // FIX: Use row.title, row.image, and row.cardIndex to match the DB schema and Card model.
   return row
     ? new Card(row.id, row.title, row.image, row.cardIndex)
     : undefined;
@@ -23,7 +22,6 @@ export async function getAllCards() {
   const db = await dbPromise;
   const sql = "SELECT * FROM cards";
   const rows = await db.all(sql);
-  // FIX: Use row.title, row.image, and row.cardIndex to match the DB schema and Card model.
   return rows.map(
     (row) => new Card(row.id, row.title, row.image, row.cardIndex)
   );

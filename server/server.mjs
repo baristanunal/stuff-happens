@@ -41,6 +41,11 @@ app.use("/api", apiRoutes);
 // Central error handler
 app.use(errorHandler);
 
+// Serve static files for images
+app.use(express.static("images"));
+
+app.use("/api", apiRoutes);
+
 // Start server
 app.listen(port, () => {
   console.log(`Stuff Happens server running at http://localhost:${port}`);

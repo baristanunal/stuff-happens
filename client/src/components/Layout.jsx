@@ -1,68 +1,58 @@
-import React from "react";
-import { Outlet, Link, NavLink, useNavigate } from "react-router-dom";
-import { Navbar, Container, Nav, Button, NavDropdown } from "react-bootstrap";
-import { useAuth } from "../context/AuthContext";
+// client/src/layouts/Layout.jsx
 
-const Layout = () => {
-  const { isLoggedIn, user, handleLogout } = useAuth();
+import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import logo from "../assets/stuff-happens-logo.png"; // Make sure this path is correct
+
+function Layout() {
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const onLogout = async () => {
-    await handleLogout();
-    navigate("/"); // Redirect to home page after logout
+  // Don't show the header on the login page
+  const showHeader = location.pathname !== "/";
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/"); // Redirect to login page after logout
+    } catch (error) {
+      console.error("Failed to logout:", error);
+    }
   };
 
   return (
-    <>
-      <Navbar bg="dark" variant="dark" expand="lg" className="mb-4">
-        <Container>
-          <Navbar.Brand as={Link} to="/">
-            Stuff Happens
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="me-auto">
-              <Nav.Link as={NavLink} to="/rules">
-                Rules
-              </Nav.Link>
-              {isLoggedIn && (
-                <Nav.Link as={NavLink} to="/game">
-                  Play Game
-                </Nav.Link>
-              )}
-            </Nav>
-            <Nav>
-              {isLoggedIn ? (
-                <>
-                  <NavDropdown
-                    title={`Welcome, ${user.username}`}
-                    id="basic-nav-dropdown"
-                    align="end"
-                  >
-                    <NavDropdown.Item as={Link} to="/profile">
-                      Profile
-                    </NavDropdown.Item>
-                    <NavDropdown.Divider />
-                    <NavDropdown.Item onClick={onLogout}>
-                      Logout
-                    </NavDropdown.Item>
-                  </NavDropdown>
-                </>
-              ) : (
-                <Nav.Link as={NavLink} to="/login">
-                  Login
-                </Nav.Link>
-              )}
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-
-      <Container>
+    <div className="app-container">
+      {showHeader && (
+        <header className="header">
+          <div className="header-logo">
+            <Link to="/actions">
+              {/* Increased logo size */}
+              <img
+                src={logo}
+                alt="Stuff Happens Logo"
+                style={{ height: "60px" }}
+              />
+            </Link>
+          </div>
+          {user && (
+            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+              <span>Welcome, {user.username}!</span>
+              <button onClick={handleLogout} className="logout-btn">
+                Logout
+              </button>
+            </div>
+          )}
+        </header>
+      )}
+      <main
+        className="main-content"
+        style={!showHeader ? { padding: 0, height: "100vh" } : {}}
+      >
         <Outlet />
-      </Container>
-    </>
+      </main>
+    </div>
   );
-};
+}
 
 export default Layout;
