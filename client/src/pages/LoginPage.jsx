@@ -1,119 +1,102 @@
-import React, { useState } from "react";
+// client/src/pages/LoginPage.jsx
+
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-// The import paths have been updated to be more explicit, which can resolve issues in some build environments.
-import { useAuth } from "../contexts/AuthContext.jsx";
-import * as api from "../api";
+import { useAuth } from "../contexts/AuthContext";
+import logo from "../assets/stuff-happens-logo.png";
 
-const LoginPage = () => {
-  // Hooks for navigation and authentication context
-  const navigate = useNavigate();
-  const { login } = useAuth();
-
-  // State for form inputs and error messages
+function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-  /**
-   * Handles the form submission for logging in.
-   * @param {React.FormEvent} e - The form event.
-   */
-  const handleLoginSubmit = async (e) => {
-    e.preventDefault();
+  const handleLogin = async (event) => {
+    event.preventDefault();
     setError(""); // Clear previous errors
-
+    if (!username || !password) {
+      setError("Please enter both username and password.");
+      return;
+    }
     try {
-      // Call the login API endpoint
-      const userData = await api.login(username, password);
-      // Update the global auth state with the returned user
-      login(userData);
-      // Navigate to the main actions page on success
+      await login({ username, password });
       navigate("/actions");
     } catch (err) {
-      // If login fails, display an error message
       setError(
         err.message || "Failed to login. Please check your credentials."
       );
     }
   };
 
+  const handlePlayDemo = () => {
+    navigate("/demo");
+  };
+
   return (
     <div className="login-page">
-      {/* Left Column: Rules and Information */}
       <div className="rules-column">
-        <h2>How To Play</h2>
-        <p>
-          Welcome to "Stuff Happens," the game where you prove how well you know
-          just how bad things can get!
-        </p>
-        <ol>
+        <img
+          src={logo}
+          alt="Stuff Happens Logo"
+          style={{ width: "250px", marginBottom: "2rem" }}
+        />
+        <h2>How to Play</h2>
+        <ul>
+          <li>A starting lane of 3 sorted cards is dealt.</li>
+          <li>A new card is drawn with its "bad luck" index hidden.</li>
           <li>
-            <strong>The Setup:</strong> You start with three cards, sorted by
-            their misfortune. This is your "lane of pain."
+            You have <strong>30 seconds</strong> to place the new card in the
+            correct spot.
           </li>
           <li>
-            <strong>The Challenge:</strong> A new card appears, but its badness
-            level is hidden. You have 30 seconds to guess where it fits in your
-            lane.
+            Guess correctly, and the card is added to your lane. Collect 6 to
+            win!
           </li>
-          <li>
-            <strong>The Verdict:</strong>
-            <ul>
-              <li>
-                Guess right, and you keep the card. Collect 6 cards to win!
-              </li>
-              <li>
-                Guess wrong, or run out of time, and you lose a life. Lose 3
-                lives, and it's game over!
-              </li>
-            </ul>
-          </li>
-        </ol>
-        <p>
-          Log in to track your stats and game history, or play a quick demo
-          round to see what it's all about.
-        </p>
+          <li>Guess wrong 3 times, and you lose!</li>
+        </ul>
       </div>
 
-      {/* Right Column: Login Form and Demo Button */}
       <div className="form-column">
-        <h2>Login to Play</h2>
-        <form onSubmit={handleLoginSubmit} className="login-form">
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-          {/* Display login error message if it exists */}
+        <div className="form-container">
+          <h1>Welcome Back</h1>
+          <form onSubmit={handleLogin} style={{ width: "100%" }}>
+            <div className="form-group">
+              <label htmlFor="username">Username</label>
+              <input
+                type="text"
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
+            <button type="submit" className="btn btn-primary">
+              Login
+            </button>
+          </form>
+
           {error && <p className="error-message">{error}</p>}
-          <button type="submit" className="button-primary">
-            Login
+
+          <div className="or-divider">or</div>
+
+          <button onClick={handlePlayDemo} className="btn btn-secondary">
+            Play a Demo Round
           </button>
-        </form>
-        <div className="divider">
-          <span>OR</span>
         </div>
-        <button onClick={() => navigate("/demo")} className="button-secondary">
-          Play Demo Game
-        </button>
       </div>
     </div>
   );
-};
+}
 
 export default LoginPage;

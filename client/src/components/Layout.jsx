@@ -9,8 +9,8 @@ function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Don't show the header on the login page
-  const showHeader = location.pathname !== "/";
+  // This will be true for any page that is NOT the login page
+  const showFloatingElements = location.pathname !== "/";
 
   const handleLogout = async () => {
     try {
@@ -23,32 +23,28 @@ function Layout() {
 
   return (
     <div className="app-container">
-      {showHeader && (
-        <header className="header">
-          <div className="header-logo">
+      {/* Conditionally render floating logo and user info */}
+      {showFloatingElements && (
+        <>
+          <div className="page-logo-container">
             <Link to="/actions">
-              {/* Increased logo size */}
-              <img
-                src={logo}
-                alt="Stuff Happens Logo"
-                style={{ height: "60px" }}
-              />
+              <img src={logo} alt="Stuff Happens Logo" />
             </Link>
           </div>
+
           {user && (
-            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <div className="user-info-container">
               <span>Welcome, {user.username}!</span>
               <button onClick={handleLogout} className="logout-btn">
                 Logout
               </button>
             </div>
           )}
-        </header>
+        </>
       )}
-      <main
-        className="main-content"
-        style={!showHeader ? { padding: 0, height: "100vh" } : {}}
-      >
+
+      {/* The main content area where pages will be rendered */}
+      <main className="main-content">
         <Outlet />
       </main>
     </div>

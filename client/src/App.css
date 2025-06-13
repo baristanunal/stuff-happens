@@ -297,3 +297,36 @@
     flex-wrap: wrap; /* Allow cards to wrap on small screens */
   }
 }
+
+/* --- Floating UI Elements (Logo & User Info) --- */
+
+.page-logo-container {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  z-index: 10;
+}
+
+.page-logo-container img {
+  height: 120px; /* This is >2x bigger than the original 50px */
+  transition: transform 0.2s ease-in-out;
+}
+
+.page-logo-container img:hover {
+  transform: scale(1.05);
+}
+
+.user-info-container {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background-color: rgba(255, 255, 255, 0.8);
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(5px);
+}
