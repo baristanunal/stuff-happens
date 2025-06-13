@@ -34,7 +34,7 @@ const Card = forwardRef(({ card, isIndexVisible = false, ...props }, ref) => {
       {isIndexVisible && (
         <div className="card-index-wrapper">
           <span className="card-index-label">Bad Luck Index:</span>
-          <span className="card-index">{card.cardIndex}</span>
+          <span className="card-index">{card.index}</span>
         </div>
       )}
     </div>
