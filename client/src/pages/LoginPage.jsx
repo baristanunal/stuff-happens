@@ -39,7 +39,7 @@ function LoginPage() {
         <img
           src={logo}
           alt="Stuff Happens Logo"
-          style={{ width: "250px", marginBottom: "2rem" }}
+          style={{ width: "250px", marginBottom: "2rem", alignSelf: "center" }}
         />
         <h2>How to Play</h2>
         <ul>

@@ -1,72 +1,68 @@
-import React, { useState } from "react";
+// client/src/pages/ActionsPage.jsx
+
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
-import * as api from "../api";
+import * as api from "../api"; // Assuming your api functions are in 'src/api/index.js'
 
-/**
- * ActionsPage component serves as the main menu for a logged-in user,
- * allowing them to start a new game or view their game history.
- */
-const ActionsPage = () => {
+function ActionsPage() {
   const navigate = useNavigate();
-  const { user } = useAuth(); // Get the current user from the AuthContext
-  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  /**
-   * Handles the "Play New Game" button click.
-   * It calls the API to create a new game and navigates to the game page on success.
-   */
   const handleNewGame = async () => {
-    setError("");
     setIsLoading(true);
+    setError("");
     try {
-      // The API call creates a new game record in the database.
+      // This function should call POST /api/games as per the guide
       const newGame = await api.createNewGame();
-      // On success, navigate to the dynamic route for the new game.
-      navigate(`/play/${newGame.id}`);
+      if (newGame && newGame.id) {
+        navigate(`/play/${newGame.id}`);
+      } else {
+        throw new Error("Failed to create a new game session.");
+      }
     } catch (err) {
-      setError("Failed to start a new game. Please try again later.");
-      console.error(err);
-    } finally {
+      setError(err.message || "An error occurred. Please try again.");
       setIsLoading(false);
     }
   };
 
-  /**
-   * Handles the "View History" button click.
-   * Navigates the user to the history page.
-   */
-  const handleViewHistory = () => {
+  const handleGoToHistory = () => {
     navigate("/history");
   };
 
   return (
     <div className="actions-page">
-      <h2>Welcome, {user?.username || "Player"}!</h2>
-      <p>Ready for another round of unfortunate events?</p>
-
-      {/* Display an error message if the API call fails */}
-      {error && <p className="error-message">{error}</p>}
-
-      <div className="actions-buttons">
+      <h1>What's Next?</h1>
+      <p
+        style={{
+          color: "var(--text-secondary)",
+          maxWidth: "400px",
+          marginBottom: "2rem",
+        }}
+      >
+        Challenge your luck by starting a new game, or review your past triumphs
+        and tragedies in your game history.
+      </p>
+      <div className="actions-container">
         <button
           onClick={handleNewGame}
-          className="button-primary"
+          className="btn btn-primary"
           disabled={isLoading}
+          style={{ minWidth: "200px" }}
         >
           {isLoading ? "Starting..." : "Play New Game"}
         </button>
         <button
-          onClick={handleViewHistory}
-          className="button-secondary"
-          disabled={isLoading}
+          onClick={handleGoToHistory}
+          className="btn btn-secondary"
+          style={{ minWidth: "200px" }}
         >
-          View History
+          History
         </button>
       </div>
+      {error && <p className="error-message">{error}</p>}
     </div>
   );
-};
+}
 
 export default ActionsPage;
