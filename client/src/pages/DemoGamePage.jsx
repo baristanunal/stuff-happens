@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   DndContext,
@@ -12,10 +12,10 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import * as api from "../api";
 import Card from "../components/Card.jsx";
-import "../DemoGame.css"; // We'll create this for specific demo styles
+import "../DemoGame.css";
 
 // --- Reusable Draggable Component ---
-const Draggable = ({ id, children, isLocked }) => {
+const Draggable = ({ id, children, isLocked, isDragging }) => {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id,
     disabled: isLocked,
@@ -23,6 +23,7 @@ const Draggable = ({ id, children, isLocked }) => {
   const style = {
     transform: CSS.Transform.toString(transform),
     cursor: isLocked ? "default" : "grab",
+    opacity: isDragging ? 0 : 1, // Hide the original when dragging
   };
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
@@ -47,15 +48,16 @@ const DemoGamePage = () => {
   const navigate = useNavigate();
 
   // State Management
-  const [laneCards, setLaneCards] = useState([]);
+  const [initialLane, setInitialLane] = useState([]);
+  const [displayLane, setDisplayLane] = useState([]);
   const [drawnCard, setDrawnCard] = useState(null);
   const [activeCard, setActiveCard] = useState(null);
-  const [tempLane, setTempLane] = useState(null);
   const [guessedPosition, setGuessedPosition] = useState(null);
   const [isLocked, setIsLocked] = useState(false);
-  const [roundResult, setRoundResult] = useState(null); // { wasCorrect, correctPosition, drawnCard }
+  const [roundResult, setRoundResult] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isCardPlaced, setIsCardPlaced] = useState(false);
 
   const sensors = useSensors(useSensor(PointerSensor));
 
@@ -67,12 +69,12 @@ const DemoGamePage = () => {
       try {
         const { demoCards } = await api.startDemo();
         const initialCardIds = demoCards.map((c) => c.id);
-
         const newCard = await api.drawDemoCard(initialCardIds);
-        setDrawnCard(newCard);
 
-        // Sort initial cards by index for correct display
-        setLaneCards([...demoCards].sort((a, b) => a.index - b.index));
+        const sortedInitial = [...demoCards].sort((a, b) => a.index - b.index);
+        setInitialLane(sortedInitial);
+        setDisplayLane(sortedInitial);
+        setDrawnCard(newCard);
       } catch (err) {
         setError("Failed to load the demo game. Please try again later.");
         console.error(err);
@@ -86,32 +88,36 @@ const DemoGamePage = () => {
   // --- Drag and Drop Handlers ---
   const handleDragStart = (event) => {
     setActiveCard(drawnCard);
+    // If card is already in the lane, remove it for the drag operation
+    if (isCardPlaced) {
+      setDisplayLane(initialLane);
+    }
   };
 
   const handleDragOver = (event) => {
     const { over } = event;
-    if (!over) {
-      if (tempLane) setTempLane(null); // Clear preview if dragged out
-      return;
-    }
-
-    const position = parseInt(String(over.id).split("-")[1]);
-    if (guessedPosition !== position) {
-      const newTempLane = [...laneCards];
-      newTempLane.splice(position, 0, { ...drawnCard, isPlaceholder: true });
-      setTempLane(newTempLane);
+    if (over) {
+      const position = parseInt(String(over.id).split("-")[1]);
       setGuessedPosition(position);
+    } else {
+      setGuessedPosition(null);
     }
   };
 
   const handleDragEnd = (event) => {
     setActiveCard(null);
-    if (!event.over) {
-      // If dropped outside a valid zone, reset the preview
-      setTempLane(null);
+    if (event.over && guessedPosition !== null) {
+      // Drop was successful, update the display lane
+      const newDisplayLane = [...initialLane];
+      newDisplayLane.splice(guessedPosition, 0, drawnCard);
+      setDisplayLane(newDisplayLane);
+      setIsCardPlaced(true);
+    } else {
+      // Drop was cancelled or invalid
+      setDisplayLane(initialLane);
+      setIsCardPlaced(false);
       setGuessedPosition(null);
     }
-    // The guessedPosition is already set by onDragOver, so no need to set it again.
   };
 
   // --- Game Logic ---
@@ -121,12 +127,17 @@ const DemoGamePage = () => {
 
     try {
       const payload = {
-        initialCards: laneCards,
+        initialCards: initialLane,
         drawnCardId: drawnCard.id,
         guessedPosition: guessedPosition,
       };
       const result = await api.verifyDemo(payload);
       setRoundResult(result); // Store the entire result
+
+      // Show the final, correct lane
+      const finalLane = [...initialLane];
+      finalLane.splice(result.correctPosition, 0, result.drawnCard);
+      setDisplayLane(finalLane);
     } catch (err) {
       setError("Could not verify your answer. Please try again.");
       console.error(err);
@@ -136,28 +147,10 @@ const DemoGamePage = () => {
   const playAgain = () => window.location.reload();
   const returnHome = () => navigate("/");
 
-  // --- Memoized lane for rendering to prevent re-renders ---
-  const displayLane = useMemo(() => {
-    if (isLocked && roundResult) {
-      // Show the final, correct lane
-      const finalLane = [...laneCards];
-      finalLane.splice(roundResult.correctPosition, 0, roundResult.drawnCard);
-      return finalLane;
-    }
-    if (tempLane) {
-      // Show the temporary preview lane
-      return tempLane;
-    }
-    // Show the initial lane
-    return laneCards;
-  }, [isLocked, roundResult, tempLane, laneCards]);
-
   // --- Render Logic ---
   if (isLoading)
     return <div className="loading-container">Loading Demo...</div>;
   if (error) return <div className="error-message">{error}</div>;
-
-  const isCardInLane = tempLane !== null;
 
   return (
     <DndContext
@@ -180,8 +173,7 @@ const DemoGamePage = () => {
             <React.Fragment key={card.id}>
               <Card
                 card={card}
-                isIndexVisible={card.id !== drawnCard.id || isLocked}
-                isPlaceholder={card.isPlaceholder}
+                isIndexVisible={card.id !== drawnCard?.id || isLocked}
               />
               {!isLocked && <DropZone id={`drop-${index + 1}`} />}
             </React.Fragment>
@@ -218,11 +210,13 @@ const DemoGamePage = () => {
         {/* --- Drawn Card Area --- */}
         {!isLocked && drawnCard && (
           <div className="drawn-card-container">
-            {!isCardInLane && (
-              <Draggable id={drawnCard.id} isLocked={isLocked}>
-                <Card card={drawnCard} isIndexVisible={false} />
-              </Draggable>
-            )}
+            <Draggable
+              id={drawnCard.id}
+              isLocked={isLocked}
+              isDragging={!!activeCard}
+            >
+              <Card card={drawnCard} isIndexVisible={false} />
+            </Draggable>
           </div>
         )}
 
@@ -231,7 +225,7 @@ const DemoGamePage = () => {
           <div className="game-actions">
             <button
               onClick={handleLockAnswer}
-              disabled={!isCardInLane}
+              disabled={!isCardPlaced}
               className="btn btn-lg btn-success"
             >
               Lock Answer

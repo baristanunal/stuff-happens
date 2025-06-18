@@ -32,7 +32,6 @@ const Card = forwardRef(({ card, isIndexVisible = false, ...props }, ref) => {
         <div className="card-title">{card.name}</div>
         {isIndexVisible && (
           <div className="card-index-wrapper">
-            {/* --- FIX: Removed the label, now only showing the number --- */}
             <span className="card-index">{card.index}</span>
           </div>
         )}
