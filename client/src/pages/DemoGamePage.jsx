@@ -12,7 +12,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import * as api from "../api";
 import Card from "../components/Card.jsx";
-import Timer from "../components/Timer.jsx"; // Import the Timer component
+import Timer from "../components/Timer.jsx";
 import "../DemoGame.css";
 
 // --- Reusable Draggable Component ---
@@ -141,13 +141,30 @@ const DemoGamePage = () => {
   };
 
   // --- Timer Handler ---
-  const handleTimeUp = () => {
-    setIsLocked(true); // Stop the game
-    setRoundResult({
-      wasCorrect: false,
-      drawnCard: drawnCard,
-      reason: "Time's Up!", // Custom reason for the modal
-    });
+  const handleTimeUp = async () => {
+    if (isLocked) return;
+    setIsLocked(true);
+
+    try {
+      // Call verifyDemo to get the full card details, even on time up
+      const payload = {
+        initialCards: initialLane,
+        drawnCardId: drawnCard.id,
+        guessedPosition: -1, // -1 indicates no guess was made
+      };
+      const result = await api.verifyDemo(payload);
+
+      // Set the result, adding our custom "reason" for the modal title
+      setRoundResult({ ...result, reason: "Time's Up!" });
+
+      // Display the final correct lane
+      const finalLane = [...initialLane];
+      finalLane.splice(result.correctPosition, 0, result.drawnCard);
+      setDisplayLane(finalLane);
+    } catch (err) {
+      setError("Could not retrieve game result. Please try again.");
+      console.error(err);
+    }
   };
 
   const playAgain = () => window.location.reload();
@@ -158,7 +175,6 @@ const DemoGamePage = () => {
     return <div className="loading-container">Loading Demo...</div>;
   if (error) return <div className="error-message">{error}</div>;
 
-  // Determine the title for the results modal
   const getModalTitle = () => {
     if (!roundResult) return "";
     if (roundResult.reason) return roundResult.reason;
@@ -218,12 +234,22 @@ const DemoGamePage = () => {
                 The card's bad luck index was{" "}
                 <strong>{roundResult.drawnCard.index}</strong>.
               </p>
+
+              <div className="game-summary">
+                <h4>Correct Order:</h4>
+                <div className="summary-lane">
+                  {displayLane.map((card) => (
+                    <Card key={card.id} card={card} isIndexVisible={true} />
+                  ))}
+                </div>
+              </div>
+
               <div className="modal-actions">
                 <button onClick={playAgain} className="btn btn-primary">
-                  Play Again
+                  Play Demo Again
                 </button>
                 <button onClick={returnHome} className="btn btn-secondary">
-                  Return to Home
+                  Return to Login
                 </button>
               </div>
             </div>
