@@ -1,112 +1,77 @@
+// client/src/api/index.js
+
 const BASE_URL = "http://localhost:3001/api";
 
 /**
- * A helper function to process the server's response.
- * @param {Response} response - The fetch response object.
- * @returns {Promise<any>} The JSON data from the response.
- * @throws {Error} If the response is not ok.
+ * A helper function to make fetch requests and handle responses.
+ * It automatically includes credentials and handles JSON parsing and errors.
+ *
+ * @param {string} url - The URL to fetch, relative to the base API URL.
+ * @param {object} options - The options for the fetch request (e.g., method, headers, body).
+ * @returns {Promise<any>} - A promise that resolves with the JSON response.
+ * @throws {Error} - Throws an error for non-2xx responses.
  */
-const handleResponse = async (response) => {
+async function fetchAPI(url, options = {}) {
+  const headers = { "Content-Type": "application/json", ...options.headers };
+  const credentials = "include"; // Include cookies in all requests
+
+  const response = await fetch(`${BASE_URL}${url}`, {
+    ...options,
+    headers,
+    credentials,
+  });
+
   if (!response.ok) {
-    const err = await response.json();
-    throw new Error(err.message || `HTTP error! status: ${response.status}`);
-  }
-  // Check if the response has content before trying to parse it as JSON
-  const contentType = response.headers.get("content-type");
-  if (contentType && contentType.indexOf("application/json") !== -1) {
-    return response.json();
-  }
-  // Return an empty object for responses with no content (e.g., 204 No Content)
-  return {};
-};
-
-// --- Authentication --- //
-
-export const login = async (username, password) => {
-  try {
-    const response = await fetch(`${BASE_URL}/users/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Login failed:", error);
-    throw error;
-  }
-};
-
-export const logout = async () => {
-  try {
-    const response = await fetch(`${BASE_URL}/users/logout`, {
-      method: "POST",
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Logout failed:", error);
-    throw error;
-  }
-};
-
-export const checkSession = async () => {
-  try {
-    const response = await fetch(`${BASE_URL}/users/me`, {
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    // A 401 error is expected if not logged in, so we don't re-throw it
-    if (error.message.includes("401")) {
-      return null;
+    // If we get a 401 on the login route, we know it's a credential error.
+    // Throw a specific, user-friendly error message.
+    if (response.status === 401 && url === "/users/login") {
+      throw new Error("Wrong username/password combination.");
     }
-    console.error("Session check failed:", error);
-    throw error;
-  }
-};
 
-// --- Demo Game --- //
-
-export const startDemo = async () => {
-  try {
-    const response = await fetch(`${BASE_URL}/demo/start`, {
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to start demo:", error);
-    throw error;
+    // For other errors, try to parse the error message from the server body.
+    try {
+      const errorData = await response.json();
+      throw new Error(
+        errorData.error || `HTTP error! Status: ${response.status}`
+      );
+    } catch (e) {
+      // If parsing the error fails, throw the generic status error.
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
   }
-};
 
-export const drawDemoCard = async (excludeIds) => {
-  try {
-    const params = new URLSearchParams({ exclude: excludeIds.join(",") });
-    const response = await fetch(`${BASE_URL}/demo/draw?${params}`, {
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to draw demo card:", error);
-    throw error;
+  // If the response is OK, but there's no content, return null.
+  if (response.status === 204) {
+    return null;
   }
-};
 
-export const verifyDemo = async (body) => {
-  try {
-    const response = await fetch(`${BASE_URL}/demo/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to verify demo guess:", error);
-    throw error;
-  }
-};
+  return response.json();
+}
+
+// --- User Authentication ---
+
+export const login = (username, password) =>
+  fetchAPI("/users/login", {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
+
+export const logout = () => fetchAPI("/users/logout", { method: "POST" });
+
+export const checkSession = () => fetchAPI("/users/me");
+
+// --- Demo Game ---
+
+export const startDemo = () => fetchAPI("/demo/start");
+
+export const drawDemoCard = (excludeIds) =>
+  fetchAPI(`/demo/draw?exclude=${excludeIds.join(",")}`);
+
+export const verifyDemo = (payload) =>
+  fetchAPI("/demo/verify", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 
 // --- Full Game --- //
 

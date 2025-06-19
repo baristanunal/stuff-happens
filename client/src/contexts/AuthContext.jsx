@@ -26,19 +26,23 @@ export const AuthProvider = ({ children }) => {
     checkUserSession();
   }, []);
 
-  const handleLogin = (loggedInUser) => {
-    setUser(loggedInUser);
+  const handleLogin = async (credentials) => {
+    try {
+      const user = await api.login(credentials.username, credentials.password);
+      setUser(user);
+    } catch (error) {
+      // Re-throw the error so the LoginPage component can catch it
+      // and display a message to the user.
+      throw error;
+    }
   };
 
-  // The logout handler is now only responsible for the API call and state update.
-  // Navigation is handled by the component that calls this function.
   const handleLogout = async () => {
     try {
       await api.logout();
       setUser(null);
     } catch (error) {
       console.error("Logout failed:", error);
-      // Optionally re-throw or handle the error as needed
       throw error;
     }
   };
