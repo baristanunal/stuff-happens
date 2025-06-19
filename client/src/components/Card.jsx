@@ -16,6 +16,9 @@ const Card = forwardRef(({ card, isIndexVisible = false, ...props }, ref) => {
   const serverBaseUrl = "http://localhost:3001/";
   const imageUrl = `${serverBaseUrl}images/${card.image}.png`;
 
+  // FIX: Check for card.index first, then fall back to card.cardIndex.
+  const displayIndex = card.index ?? card.cardIndex;
+
   return (
     <div ref={ref} {...props} className="card">
       <div className="card-image-container">
@@ -32,7 +35,8 @@ const Card = forwardRef(({ card, isIndexVisible = false, ...props }, ref) => {
         <div className="card-title">{card.title}</div>
         {isIndexVisible && (
           <div className="card-index-wrapper">
-            <span className="card-index">{card.index}</span>
+            {/* FIX: Use the new displayIndex variable */}
+            <span className="card-index">{displayIndex}</span>
           </div>
         )}
       </div>

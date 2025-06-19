@@ -79,3 +79,13 @@ export async function getNextRoundNumber(gameId) {
   const row = await db.get(sql, [gameId]);
   return row.count + 1;
 }
+
+export async function getLaneCardsForGame(gameId) {
+  const db = await dbPromise;
+  const sql = `
+    SELECT c.* FROM cards c
+    JOIN rounds r ON c.id = r.cardId
+    WHERE r.gameId = ? AND (r.status = 'given' OR r.status = 'won')
+  `;
+  return db.all(sql, [gameId]);
+}

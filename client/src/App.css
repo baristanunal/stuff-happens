@@ -284,7 +284,23 @@
 }
 
 .game-board {
-  margin: 2rem 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-top: 2rem;
+  min-height: 280px; /* Give the board some height */
+}
+
+.drawn-card-container {
+  padding: 1rem;
+  border: 2px dashed #495057;
+  border-radius: 12px;
+  width: 200px; /* Match card width */
+  height: 260px; /* Match card height */
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .game-lane {

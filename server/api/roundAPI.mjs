@@ -92,4 +92,14 @@ router.get("/next-number/:gameId", isLoggedIn, async (req, res, next) => {
   }
 });
 
+// Get all revealed cards currently in the lane for a game
+router.get("/lane-cards/:gameId", isLoggedIn, async (req, res, next) => {
+  try {
+    const cards = await roundDAO.getLaneCardsForGame(req.params.gameId);
+    res.json(cards);
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

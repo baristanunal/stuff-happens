@@ -107,3 +107,6 @@ export const getNextRoundNumber = (gameId) =>
 
 export const getFailedAttemptsCount = (gameId) =>
   fetchAPI(`/rounds/failures/${gameId}`);
+
+export const getLaneCards = (gameId) =>
+  fetchAPI(`/rounds/lane-cards/${gameId}`);
