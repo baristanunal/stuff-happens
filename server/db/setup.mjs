@@ -269,7 +269,7 @@ const cardData = [
   },
   {
     title:
-      "They listed you as an emergency contact. Then ghosted you for a month.",
+      "They rejected your proposal... while their friend was filming the whole thing for TikTok.",
     image: "image50",
     index: 99,
   },
