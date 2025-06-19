@@ -12,7 +12,7 @@ const cardData = [
   /* ... card data remains the same ... */
   {
     title:
-      "They say 'I love you' for the first time... right after sex. With a smirk.",
+      "They say 'I love you' for the first time... right after you were 'intimate'. With a smirk.",
     image: "image1",
     index: 1,
   },
