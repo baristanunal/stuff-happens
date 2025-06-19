@@ -252,9 +252,12 @@
 
 /* --- Game Page Layout & Components --- */
 .game-page {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
+  position: relative; /* This is the new line */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  min-height: 100vh;
 }
 .game-hud {
   display: flex;
@@ -354,4 +357,50 @@
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-sm);
   backdrop-filter: blur(5px);
+}
+
+/* --- Timer Component Styles --- */
+
+.timer-wrapper {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+}
+
+.timer-text {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #e9ecef;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 3px solid #6c757d;
+  border-radius: 12px;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.timer-text.orange {
+  border-color: #fd7e14;
+  color: #fd7e14;
+}
+
+.timer-text.red {
+  border-color: #dc3545;
+  color: #dc3545;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
 }

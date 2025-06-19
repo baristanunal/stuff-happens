@@ -12,6 +12,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import * as api from "../api";
 import Card from "../components/Card.jsx";
+import Timer from "../components/Timer.jsx"; // Import the Timer component
 import "../DemoGame.css";
 
 // --- Reusable Draggable Component ---
@@ -21,7 +22,6 @@ const Draggable = ({ id, children, isLocked, isDragging }) => {
     disabled: isLocked,
   });
   const style = {
-    // Hide the original element while dragging, as DragOverlay will show it
     opacity: isDragging ? 0 : 1,
     transform: CSS.Transform.toString(transform),
     cursor: isLocked ? "default" : "grab",
@@ -68,9 +68,9 @@ const DemoGamePage = () => {
       setIsLoading(true);
       setError("");
       try {
-        const { demoCards } = await api.startDemo(); // cite: 1
+        const { demoCards } = await api.startDemo();
         const initialCardIds = demoCards.map((c) => c.id);
-        const newCard = await api.drawDemoCard(initialCardIds); // cite: 1
+        const newCard = await api.drawDemoCard(initialCardIds);
 
         const sortedInitial = [...demoCards].sort((a, b) => a.index - b.index);
         setInitialLane(sortedInitial);
@@ -88,11 +88,8 @@ const DemoGamePage = () => {
 
   // --- Drag and Drop Handlers ---
   const handleDragStart = (event) => {
-    // Only allow dragging the drawn card
-    if (event.active.id !== drawnCard.id) return;
-
+    if (event.active.id !== drawnCard?.id) return;
     setActiveCard(drawnCard);
-    // Remove card from the lane during drag to prevent duplication
     setDisplayLane(initialLane);
   };
 
@@ -104,9 +101,8 @@ const DemoGamePage = () => {
 
   const handleDragEnd = (event) => {
     setActiveCard(null);
-    // Check for a valid drop
     if (
-      event.active.id === drawnCard.id &&
+      event.active.id === drawnCard?.id &&
       event.over &&
       guessedPosition !== null
     ) {
@@ -115,7 +111,6 @@ const DemoGamePage = () => {
       setDisplayLane(newDisplayLane);
       setIsCardPlaced(true);
     } else {
-      // If dropped incorrectly, reset to its initial state (unplaced)
       setDisplayLane(initialLane);
       setIsCardPlaced(false);
       setGuessedPosition(null);
@@ -133,7 +128,7 @@ const DemoGamePage = () => {
         drawnCardId: drawnCard.id,
         guessedPosition: guessedPosition,
       };
-      const result = await api.verifyDemo(payload); // cite: 1
+      const result = await api.verifyDemo(payload);
       setRoundResult(result);
 
       const finalLane = [...initialLane];
@@ -145,6 +140,16 @@ const DemoGamePage = () => {
     }
   };
 
+  // --- Timer Handler ---
+  const handleTimeUp = () => {
+    setIsLocked(true); // Stop the game
+    setRoundResult({
+      wasCorrect: false,
+      drawnCard: drawnCard,
+      reason: "Time's Up!", // Custom reason for the modal
+    });
+  };
+
   const playAgain = () => window.location.reload();
   const returnHome = () => navigate("/");
 
@@ -152,6 +157,13 @@ const DemoGamePage = () => {
   if (isLoading)
     return <div className="loading-container">Loading Demo...</div>;
   if (error) return <div className="error-message">{error}</div>;
+
+  // Determine the title for the results modal
+  const getModalTitle = () => {
+    if (!roundResult) return "";
+    if (roundResult.reason) return roundResult.reason;
+    return roundResult.wasCorrect ? "Correct!" : "Wrong!";
+  };
 
   return (
     <DndContext
@@ -161,19 +173,22 @@ const DemoGamePage = () => {
       onDragEnd={handleDragEnd}
     >
       <div className="game-page">
-        <h1 className="game-title">Demo Round</h1>
+        {!isLoading && !isLocked && (
+          <Timer duration={30} onTimeUp={handleTimeUp} isPaused={isLocked} />
+        )}
+        <div className="game-header">
+          <h1 className="game-title">Demo Round</h1>
+        </div>
         <p className="game-instructions">
           Drag the new card from the bottom into its correct position in the
           lane.
         </p>
 
-        {/* --- The Lane --- */}
         <div className="game-lane">
           {!isLocked && <DropZone id="drop-0" />}
           {displayLane.map((card, index) => (
             <React.Fragment key={card.id}>
               {card.id === drawnCard?.id ? (
-                // The card becomes draggable from within the lane
                 <Draggable
                   id={card.id}
                   isLocked={isLocked}
@@ -182,7 +197,6 @@ const DemoGamePage = () => {
                   <Card card={card} isIndexVisible={isLocked} />
                 </Draggable>
               ) : (
-                // The other cards are static
                 <Card card={card} isIndexVisible={true} />
               )}
               {!isLocked && <DropZone id={`drop-${index + 1}`} />}
@@ -190,7 +204,6 @@ const DemoGamePage = () => {
           ))}
         </div>
 
-        {/* --- Result Modal --- */}
         {isLocked && roundResult && (
           <div className="modal-overlay">
             <div className="modal-content">
@@ -199,7 +212,7 @@ const DemoGamePage = () => {
                   roundResult.wasCorrect ? "text-success" : "text-danger"
                 }
               >
-                {roundResult.wasCorrect ? "Correct!" : "Wrong!"}
+                {getModalTitle()}
               </h2>
               <p>
                 The card's bad luck index was{" "}
@@ -217,7 +230,6 @@ const DemoGamePage = () => {
           </div>
         )}
 
-        {/* --- Drawn Card Area (Spawn Point) --- */}
         {!isLocked && drawnCard && !isCardPlaced && (
           <div className="drawn-card-container">
             <Draggable
@@ -230,7 +242,6 @@ const DemoGamePage = () => {
           </div>
         )}
 
-        {/* --- Action Button --- */}
         {!isLocked && (
           <div className="game-actions">
             <button
