@@ -8,7 +8,7 @@ const Card = forwardRef(({ card, isIndexVisible = false, ...props }, ref) => {
   }
 
   // A placeholder image in case the card's image URL is broken
-  const placeholderImage = `https://placehold.co/200x200/e9ecef/212529?text=${card.name.replace(
+  const placeholderImage = `https://placehold.co/200x200/e9ecef/212529?text=${card.title.replace(
     /\s/g,
     "+"
   )}`;
@@ -21,7 +21,7 @@ const Card = forwardRef(({ card, isIndexVisible = false, ...props }, ref) => {
       <div className="card-image-container">
         <img
           src={imageUrl}
-          alt={card.name}
+          alt={card.title}
           onError={(e) => {
             e.target.onerror = null;
             e.target.src = placeholderImage;
@@ -29,7 +29,7 @@ const Card = forwardRef(({ card, isIndexVisible = false, ...props }, ref) => {
         />
       </div>
       <div className="card-content">
-        <div className="card-title">{card.name}</div>
+        <div className="card-title">{card.title}</div>
         {isIndexVisible && (
           <div className="card-index-wrapper">
             <span className="card-index">{card.index}</span>

@@ -5,9 +5,9 @@ function User(id, username) {
   this.username = username;
 }
 
-function Card(id, name, image, index) {
+function Card(id, title, image, index) {
   this.id = id;
-  this.name = name;
+  this.title = title;
   this.image = image;
   this.index = index;
 }

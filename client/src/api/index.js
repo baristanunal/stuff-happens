@@ -22,25 +22,19 @@ async function fetchAPI(url, options = {}) {
   });
 
   if (!response.ok) {
-    // If we get a 401 on the login route, we know it's a credential error.
-    // Throw a specific, user-friendly error message.
     if (response.status === 401 && url === "/users/login") {
       throw new Error("Wrong username/password combination.");
     }
-
-    // For other errors, try to parse the error message from the server body.
     try {
       const errorData = await response.json();
       throw new Error(
         errorData.error || `HTTP error! Status: ${response.status}`
       );
     } catch (e) {
-      // If parsing the error fails, throw the generic status error.
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
   }
 
-  // If the response is OK, but there's no content, return null.
   if (response.status === 204) {
     return null;
   }
@@ -73,105 +67,43 @@ export const verifyDemo = (payload) =>
     body: JSON.stringify(payload),
   });
 
-// --- Full Game --- //
+// --- Full Game ---
 
-export const createNewGame = async () => {
-  try {
-    const response = await fetch(`${BASE_URL}/games`, {
-      method: "POST",
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to create new game:", error);
-    throw error;
-  }
-};
+export const createNewGame = () => fetchAPI("/games", { method: "POST" });
 
-export const getGameHistory = async () => {
-  try {
-    const response = await fetch(`${BASE_URL}/games/with-rounds`, {
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to get game history:", error);
-    throw error;
-  }
-};
+export const getGameHistory = () => fetchAPI("/games/with-rounds");
 
-export const endGame = async (gameId, result, totalCards) => {
-  try {
-    const response = await fetch(`${BASE_URL}/games/${gameId}/end`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ result, totalCards }),
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to end game:", error);
-    throw error;
-  }
-};
+export const endGame = (gameId, result, totalCards) =>
+  fetchAPI(`/games/${gameId}/end`, {
+    method: "POST",
+    body: JSON.stringify({ result, totalCards }),
+  });
 
-export const createInitialRounds = async (gameId, cardIds) => {
-  try {
-    const response = await fetch(`${BASE_URL}/rounds/initial`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ gameId, cardIds }),
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to create initial rounds:", error);
-    throw error;
-  }
-};
+export const getCardById = (cardId) => fetchAPI(`/cards/${cardId}`);
 
-export const drawNewCardForGame = async (gameId) => {
-  try {
-    const response = await fetch(`${BASE_URL}/rounds/draw/${gameId}`, {
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to draw new card for game:", error);
-    throw error;
-  }
-};
+export const createInitialRounds = (gameId, cardIds) =>
+  fetchAPI("/rounds/initial", {
+    method: "POST",
+    body: JSON.stringify({ gameId, cardIds }),
+  });
 
-export const createRound = async (gameId, cardId, roundNumber) => {
-  try {
-    const response = await fetch(`${BASE_URL}/rounds`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ gameId, cardId, roundNumber }),
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to create new round:", error);
-    throw error;
-  }
-};
+export const drawNewCardForGame = (gameId) =>
+  fetchAPI(`/rounds/draw/${gameId}`);
 
-export const updateRound = async (
-  roundId,
-  guessedCorrectly,
-  guessedPosition
-) => {
-  try {
-    const response = await fetch(`${BASE_URL}/rounds/${roundId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guessedCorrectly, guessedPosition }),
-      credentials: "include",
-    });
-    return await handleResponse(response);
-  } catch (error) {
-    console.error("Failed to update round:", error);
-    throw error;
-  }
-};
+export const createRound = (gameId, cardId, roundNumber) =>
+  fetchAPI("/rounds", {
+    method: "POST",
+    body: JSON.stringify({ gameId, cardId, roundNumber }),
+  });
+
+export const updateRound = (roundId, guessedCorrectly, guessedPosition) =>
+  fetchAPI(`/rounds/${roundId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ guessedCorrectly, guessedPosition }),
+  });
+
+export const getNextRoundNumber = (gameId) =>
+  fetchAPI(`/rounds/next-number/${gameId}`);
+
+export const getFailedAttemptsCount = (gameId) =>
+  fetchAPI(`/rounds/failures/${gameId}`);

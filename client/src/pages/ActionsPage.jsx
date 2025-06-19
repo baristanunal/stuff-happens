@@ -13,11 +13,15 @@ function ActionsPage() {
     setIsLoading(true);
     setError("");
     try {
-      // This function should call POST /api/games as per the guide
+      // This function calls POST /api/games as per the guide
       const newGame = await api.createNewGame();
-      if (newGame && newGame.id) {
-        navigate(`/play/${newGame.id}`);
+
+      // FIX: Check for 'newGame.gameId' instead of 'newGame.id'
+      if (newGame && newGame.gameId) {
+        // FIX: Navigate using 'newGame.gameId'
+        navigate(`/play/${newGame.gameId}`);
       } else {
+        // This error will now only be thrown if the API response is truly invalid
         throw new Error("Failed to create a new game session.");
       }
     } catch (err) {

@@ -68,7 +68,7 @@ export async function getGamesWithRoundsByUser(userId) {
       guessedPosition: row.positionGuessed,
       card: {
         id: row.cardId,
-        name: row.cardTitle,
+        title: row.cardTitle,
         image: row.cardImage,
         index: row.cardIndex,
       },

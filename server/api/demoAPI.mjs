@@ -40,8 +40,8 @@ router.get("/draw", async (req, res, next) => {
       availableCards[Math.floor(Math.random() * availableCards.length)];
 
     // IMPORTANT: Return the card WITHOUT its index to hide the answer from the client.
-    const { id, name, image } = randomCard;
-    res.json({ id, name, image });
+    const { id, title, image } = randomCard;
+    res.json({ id, title, image });
   } catch (err) {
     next(err);
   }
