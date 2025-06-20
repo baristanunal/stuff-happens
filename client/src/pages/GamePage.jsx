@@ -8,14 +8,9 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  closestCenter,
+  useDraggable,
+  useDroppable,
 } from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  horizontalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import * as api from "../api";
 import Card from "../components/Card";
@@ -24,34 +19,32 @@ import Lives from "../components/Lives";
 import ResultModal from "../components/ResultModal";
 import "../DemoGame.css";
 
-// --- New SortableCard Component ---
-// This wraps our Card and gives it sortable properties via dnd-kit
-const SortableCard = ({ card, isIndexVisible, isLast }) => {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: card.id });
-
+// --- Draggable Wrapper ---
+const Draggable = ({ id, children, isLocked, isDragging }) => {
+  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    id,
+    disabled: isLocked,
+  });
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-    cursor: "grab",
+    opacity: isDragging ? 0 : 1,
+    cursor: isLocked ? "default" : "grab",
   };
-
-  // Add a class to the last card for styling
-  const cardContainerClass = isLast ? "drawn-card-wrapper" : "";
-
   return (
-    <div className={cardContainerClass}>
-      <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-        <Card card={card} isIndexVisible={isIndexVisible} />
-      </div>
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
+      {children}
     </div>
+  );
+};
+
+// --- Drop Zone ---
+const DropZone = ({ id }) => {
+  const { setNodeRef, isOver } = useDroppable({ id });
+  return (
+    <div
+      ref={setNodeRef}
+      className={`drop-zone ${isOver ? "drop-zone-over" : ""}`}
+    />
   );
 };
 
@@ -63,11 +56,13 @@ const GamePage = () => {
 
   // State Management
   const [gameStatus, setGameStatus] = useState("loading");
-  const [laneCards, setLaneCards] = useState([]); // The confirmed, sorted cards
-  const [currentLane, setCurrentLane] = useState([]); // The visible lane, including the card being guessed
+  const [laneCards, setLaneCards] = useState([]);
+  const [displayLane, setDisplayLane] = useState([]);
   const [drawnCard, setDrawnCard] = useState(null);
   const [activeCard, setActiveCard] = useState(null);
+  const [guessedPosition, setGuessedPosition] = useState(null);
   const [isLocked, setIsLocked] = useState(false);
+  const [isCardPlaced, setIsCardPlaced] = useState(false);
   const [lives, setLives] = useState(3);
   const [roundsWon, setRoundsWon] = useState(0);
   const [nextRoundNumber, setNextRoundNumber] = useState(1);
@@ -76,6 +71,8 @@ const GamePage = () => {
     message: "",
     buttons: [],
   });
+  // FIX: New state to hold the result of the round for rendering
+  const [roundOutcome, setRoundOutcome] = useState(null);
 
   const sensors = useSensors(useSensor(PointerSensor));
 
@@ -95,25 +92,20 @@ const GamePage = () => {
             drawnIds.add(newCard.id);
           }
         }
-
         await api.createInitialRounds(
           gameId,
           initialCards.map((c) => c.id)
         );
-
         const detailedInitialCards = await Promise.all(
           initialCards.map((c) => api.getCardById(c.id))
         );
-
         const sortedInitial = [...detailedInitialCards].sort(
           (a, b) => a.index - b.index
         );
         setLaneCards(sortedInitial);
-
+        setDisplayLane(sortedInitial);
         const firstCardToPlay = await api.drawNewCardForGame(gameId);
         setDrawnCard(firstCardToPlay);
-        setCurrentLane([...sortedInitial, firstCardToPlay]);
-
         setGameStatus("playing");
       } catch (err) {
         console.error(err);
@@ -127,35 +119,32 @@ const GamePage = () => {
         setGameStatus("error");
       }
     };
-
     setupGame();
   }, [gameId, navigate]);
 
   // --- Game Logic ---
-  const processRoundResult = async (wasCorrect, revealedCard) => {
+  const processRoundResult = async (wasCorrect, revealedCard, isTimeout) => {
     const currentLives = wasCorrect ? lives : lives - 1;
     const currentRoundsWon = wasCorrect ? roundsWon + 1 : roundsWon;
+    let title = wasCorrect ? "Round Won!" : "Wrong Prediction!";
+    if (isTimeout) title = "Time's Up!";
 
     setLives(currentLives);
     setRoundsWon(currentRoundsWon);
 
-    const newLaneCards = [...laneCards, revealedCard].sort(
-      (a, b) => a.index - b.index
+    const finalLane = [...laneCards, revealedCard].sort(
+      (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
     );
-
-    // Optimistically update the lane for the UI
     if (wasCorrect) {
-      setLaneCards(newLaneCards);
+      setLaneCards(finalLane);
     }
-    setCurrentLane(newLaneCards);
+    setDisplayLane(finalLane);
 
-    // Check for game over conditions
     if (currentLives === 0) {
       setGameStatus("game-lost");
       await api.endGame(gameId, "lost", laneCards.length);
       setModalInfo({
         title: "Game Over",
-        titleColor: "var(--accent-red)",
         message: "You've run out of lives!",
         buttons: [
           {
@@ -168,10 +157,9 @@ const GamePage = () => {
       });
     } else if (currentRoundsWon === 3) {
       setGameStatus("game-won");
-      await api.endGame(gameId, "won", newLaneCards.length);
+      await api.endGame(gameId, "won", finalLane.length);
       setModalInfo({
         title: "You Win!",
-        titleColor: "var(--accent-green)",
         message: "You successfully collected all the cards!",
         buttons: [
           {
@@ -184,14 +172,14 @@ const GamePage = () => {
       });
     } else {
       setGameStatus("round-over");
+      const message = wasCorrect
+        ? `The card's index was <strong>${
+            revealedCard.index ?? revealedCard.cardIndex
+          }</strong>.`
+        : "Better luck next time!";
       setModalInfo({
-        title: wasCorrect ? "Round Won!" : "Round Lost!",
-        titleColor: wasCorrect ? "var(--accent-green)" : "var(--accent-red)",
-        message: `The card's index was <strong>${
-          revealedCard.index
-        }</strong>. You have ${currentLives} ${
-          currentLives === 1 ? "life" : "lives"
-        } left.`,
+        title,
+        message,
         buttons: [
           {
             label: "Next Round",
@@ -205,23 +193,27 @@ const GamePage = () => {
 
   const handleTimeUp = () => {
     if (isLocked) return;
+    // FIX: Set outcome state for timeout
+    setRoundOutcome({ wasCorrect: false });
     handleLockAnswer(true);
   };
 
   const handleLockAnswer = async (isTimeout = false) => {
+    if (guessedPosition === null && !isTimeout) return;
     setIsLocked(true);
-    const guessedPosition = currentLane.findIndex((c) => c.id === drawnCard.id);
 
     try {
       const revealedCard = await api.getCardById(drawnCard.id);
       const correctLane = [...laneCards, revealedCard].sort(
-        (a, b) => a.index - b.index
+        (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
       );
       const correctPosition = correctLane.findIndex(
         (c) => c.id === revealedCard.id
       );
-
       const wasCorrect = !isTimeout && guessedPosition === correctPosition;
+
+      // FIX: Set the outcome state so the render function knows the result
+      setRoundOutcome({ wasCorrect });
 
       const { roundId } = await api.createRound(
         gameId,
@@ -230,10 +222,9 @@ const GamePage = () => {
       );
       await api.updateRound(roundId, wasCorrect, guessedPosition);
 
-      processRoundResult(wasCorrect, revealedCard);
+      processRoundResult(wasCorrect, revealedCard, isTimeout);
     } catch (err) {
       console.error(err);
-      setGameStatus("error");
       setModalInfo({
         title: "Error",
         message: "Could not verify your answer.",
@@ -253,18 +244,20 @@ const GamePage = () => {
         (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
       );
       setLaneCards(sortedLane);
+      setDisplayLane(sortedLane);
 
       const newDrawnCard = await api.drawNewCardForGame(gameId);
       const { nextRoundNumber: newRoundNum } = await api.getNextRoundNumber(
         gameId
       );
-
       setDrawnCard(newDrawnCard);
       setNextRoundNumber(newRoundNum);
-      setCurrentLane([...sortedLane, newDrawnCard]);
 
+      setIsCardPlaced(false);
+      setGuessedPosition(null);
       setIsLocked(false);
-      setGameStatus("playing");
+      // FIX: Reset the round outcome for the next round
+      setRoundOutcome(null);
     } catch (err) {
       console.error(err);
       setGameStatus("error");
@@ -280,21 +273,32 @@ const GamePage = () => {
 
   // --- Drag and Drop Handlers ---
   const handleDragStart = (event) => {
-    const { active } = event;
-    const card = currentLane.find((c) => c.id === active.id);
-    setActiveCard(card);
+    if (event.active.id !== drawnCard?.id) return;
+    setActiveCard(drawnCard);
+    setDisplayLane(laneCards);
+  };
+
+  const handleDragOver = (event) => {
+    const { over } = event;
+    const position = over ? parseInt(String(over.id).split("-")[1]) : null;
+    setGuessedPosition(position);
   };
 
   const handleDragEnd = (event) => {
-    const { active, over } = event;
     setActiveCard(null);
-
-    if (over && active.id !== over.id) {
-      setCurrentLane((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over.id);
-        return arrayMove(items, oldIndex, newIndex);
-      });
+    if (
+      event.active.id === drawnCard?.id &&
+      event.over &&
+      guessedPosition !== null
+    ) {
+      const newDisplayLane = [...laneCards];
+      newDisplayLane.splice(guessedPosition, 0, drawnCard);
+      setDisplayLane(newDisplayLane);
+      setIsCardPlaced(true);
+    } else {
+      setDisplayLane(laneCards);
+      setIsCardPlaced(false);
+      setGuessedPosition(null);
     }
   };
 
@@ -309,55 +313,59 @@ const GamePage = () => {
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
       onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
       <div className="game-page">
         {showTimer && (
           <Timer duration={30} onTimeUp={handleTimeUp} isPaused={isLocked} />
         )}
-        <div
-          className="game-hud"
-          style={{
-            position: "absolute",
-            top: "2rem",
-            left: "50%",
-            transform: "translateX(-50%)",
-          }}
-        >
+        <div className="game-hud">
           <Lives count={lives} total={3} />
         </div>
 
-        <h1 className="game-title" style={{ marginTop: "4rem" }}>
-          Game On!
-        </h1>
+        <h1 className="game-title">Game On!</h1>
         <p className="game-instructions">
-          Arrange the cards in the correct order of bad luck!
+          Drag the new card into its correct position in the lane.
         </p>
 
-        {/* FIX: New container for centering the game board */}
         <div className="game-board-container">
           <div className="game-lane">
-            <SortableContext
-              items={currentLane.map((c) => c.id)}
-              strategy={horizontalListSortingStrategy}
-              disabled={isLocked}
-            >
-              {currentLane.map((card, index) => {
-                const isIndexVisible = card.id !== drawnCard?.id;
-                const isLastCard = index === currentLane.length - 1;
-                return (
-                  <SortableCard
-                    key={card.id}
-                    card={card}
-                    isIndexVisible={isIndexVisible}
-                    isLast={isLastCard && !isLocked}
-                  />
-                );
-              })}
-            </SortableContext>
+            {!isLocked && <DropZone id="drop-0" />}
+            {displayLane.map((card, index) => (
+              <React.Fragment key={card.id}>
+                {card.id === drawnCard?.id ? (
+                  <Draggable
+                    id={card.id}
+                    isLocked={isLocked}
+                    isDragging={!!activeCard}
+                  >
+                    {/* FIX: Use the new roundOutcome state variable */}
+                    <Card
+                      card={card}
+                      isIndexVisible={isLocked && roundOutcome?.wasCorrect}
+                    />
+                  </Draggable>
+                ) : (
+                  <Card card={card} isIndexVisible={true} />
+                )}
+                {!isLocked && <DropZone id={`drop-${index + 1}`} />}
+              </React.Fragment>
+            ))}
           </div>
+
+          {drawnCard && !isCardPlaced && !isLocked && (
+            <div className="drawn-card-area">
+              <Draggable
+                id={drawnCard.id}
+                isLocked={isLocked}
+                isDragging={!!activeCard}
+              >
+                <Card card={drawnCard} isIndexVisible={false} />
+              </Draggable>
+            </div>
+          )}
         </div>
 
         {(gameStatus === "round-over" ||
@@ -365,7 +373,6 @@ const GamePage = () => {
           gameStatus === "error") && (
           <ResultModal
             title={modalInfo.title}
-            titleColor={modalInfo.titleColor}
             message={modalInfo.message}
             buttons={modalInfo.buttons}
           />
@@ -375,6 +382,7 @@ const GamePage = () => {
           <div className="game-actions">
             <button
               onClick={() => handleLockAnswer(false)}
+              disabled={!isCardPlaced}
               className="btn btn-lg btn-success"
             >
               Lock Answer
@@ -384,12 +392,7 @@ const GamePage = () => {
       </div>
 
       <DragOverlay>
-        {activeCard ? (
-          <Card
-            card={activeCard}
-            isIndexVisible={activeCard.id !== drawnCard?.id}
-          />
-        ) : null}
+        {activeCard ? <Card card={activeCard} isIndexVisible={false} /> : null}
       </DragOverlay>
     </DndContext>
   );

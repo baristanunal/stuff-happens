@@ -181,6 +181,7 @@
   transition: box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   flex-direction: column;
+  height: 210px;
 }
 
 .card:hover {
@@ -210,6 +211,7 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  justify-content: space-between;
 }
 
 .card-title {
@@ -259,6 +261,9 @@
   padding: 2rem;
   min-height: 100vh;
 }
+.game-title {
+  margin-top: 6rem;
+}
 .game-hud {
   display: flex;
   justify-content: space-between;
@@ -292,6 +297,17 @@
   min-height: 280px; /* Give the board some height */
 }
 
+.game-board-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+  width: 100%;
+  margin-top: 2rem;
+  padding: 0 2rem; /* Add padding to prevent touching screen edges */
+  box-sizing: border-box;
+}
+
 .drawn-card-container {
   padding: 1rem;
   border: 2px dashed #495057;
@@ -305,25 +321,35 @@
 
 .game-lane {
   display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: 1rem; /* UPDATED: Reduced gap between cards */
-  padding: 1.5rem; /* UPDATED: Slightly less padding */
-  min-height: 220px; /* UPDATED: Reduced min-height to match new card size */
+  flex-grow: 1; /* Allow lane to take up available space */
+  justify-content: space-around; /* FIX #1: Evenly space items */
+  align-items: flex-start; /* FIX #5: Align cards to the top */
+  gap: 0.5rem;
+  padding: 1rem;
+  min-height: 220px;
   background-color: var(--background-dark);
   border-radius: var(--border-radius);
-  border: 2px dashed var(--border-color);
-  width: 100%; /* ADDED: Make lane use full available width */
-  max-width: 1100px; /* ADDED: Set a max-width to contain the 6 cards */
+  border: 2px solid var(--border-color);
+}
+
+.drop-zone {
+  height: 210px;
+  width: 20px;
+  border-radius: var(--border-radius);
+  transition: background-color 0.2s ease-in-out;
+  flex-shrink: 0; /* Prevent drop zones from shrinking */
+}
+
+.drop-zone-over {
+  background-color: var(--primary-color-translucent);
 }
 
 .drawn-card-area {
-  margin-top: 2rem;
-  padding: 2rem;
+  padding-left: 2rem;
+  border-left: 2px dashed var(--border-color);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
+  align-items: flex-start; /* Align card to the top */
+  height: 220px;
 }
 
 /* --- Responsive Media Queries --- */
