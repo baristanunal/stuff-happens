@@ -375,15 +375,58 @@ const GamePage = () => {
           )}
         </div>
 
-        {(gameStatus === "round-over" ||
-          isGameOver ||
-          gameStatus === "error") && (
+        {/* --- MODIFICATION START: Split modal rendering --- */}
+
+        {/* Game Over Modal with Summary */}
+        {isGameOver && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <h2
+                className={
+                  gameStatus === "game-won" ? "text-success" : "text-danger"
+                }
+              >
+                {modalInfo.title}
+              </h2>
+              <p>{modalInfo.message}</p>
+
+              {/* Game Summary Section */}
+              <div className="game-summary">
+                <h4>Final Card Order:</h4>
+                <div className="summary-lane">
+                  {displayLane.map((card) => (
+                    <Card key={card.id} card={card} isIndexVisible={true} />
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="modal-actions">
+                {/* THIS IS THE FIX: Added optional chaining '?.' */}
+                {modalInfo.buttons?.map((button, index) => (
+                  <button
+                    key={index}
+                    onClick={button.onClick}
+                    className={`btn ${button.className || "btn-secondary"}`}
+                  >
+                    {button.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Round Over & Error Modals (No Summary) */}
+        {(gameStatus === "round-over" || gameStatus === "error") && (
           <ResultModal
             title={modalInfo.title}
             message={modalInfo.message}
             buttons={modalInfo.buttons}
           />
         )}
+
+        {/* --- MODIFICATION END --- */}
 
         {!isLocked && (
           <div className="game-actions">
