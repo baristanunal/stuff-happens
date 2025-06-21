@@ -175,7 +175,7 @@ const DemoGamePage = () => {
   const getModalTitle = () => {
     if (!roundResult) return "";
     if (roundResult.reason) return roundResult.reason;
-    return roundResult.wasCorrect ? "Correct!" : "Wrong!";
+    return roundResult.wasCorrect ? "You won!" : "You lost!";
   };
 
   const showTimer = !isLoading && !isLocked;
@@ -251,18 +251,33 @@ const DemoGamePage = () => {
               >
                 {getModalTitle()}
               </h2>
-              <p>
-                The card's bad luck index was{" "}
-                <strong>{roundResult.drawnCard.index}</strong>.
-              </p>
-              <div className="game-summary">
-                <h4>Correct Order:</h4>
-                <div className="summary-lane">
-                  {displayLane.map((card) => (
-                    <Card key={card.id} card={card} isIndexVisible={true} />
-                  ))}
+
+              {/* --- MODIFICATION START --- */}
+
+              {/* 1. Conditional Message */}
+              {roundResult.wasCorrect ? (
+                <p>
+                  The card's bad luck index was{" "}
+                  <strong>{roundResult.drawnCard.index}</strong>.
+                </p>
+              ) : (
+                <p>You have placed the card in a wrong place.</p>
+              )}
+
+              {/* 2. Conditional Game Summary */}
+              {roundResult.wasCorrect && (
+                <div className="game-summary">
+                  <h4>Correct Order:</h4>
+                  <div className="summary-lane">
+                    {displayLane.map((card) => (
+                      <Card key={card.id} card={card} isIndexVisible={true} />
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {/* --- MODIFICATION END --- */}
+
               <div className="modal-actions">
                 <button onClick={playAgain} className="btn btn-primary">
                   Play Demo Again

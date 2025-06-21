@@ -77,6 +77,7 @@ const GamePage = () => {
 
   // --- Initial Game Setup ---
   useEffect(() => {
+    // ... (no changes in this function)
     if (initStarted.current) return;
     initStarted.current = true;
 
@@ -131,13 +132,25 @@ const GamePage = () => {
     setLives(currentLives);
     setRoundsWon(currentRoundsWon);
 
-    const finalLane = [...laneCards, revealedCard].sort(
+    // --- MODIFICATION START ---
+    const finalLaneWithNewCard = [...laneCards, revealedCard].sort(
       (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
     );
+
     if (wasCorrect) {
-      setLaneCards(finalLane);
+      // If correct, the "true" lane of won cards gets updated
+      setLaneCards(finalLaneWithNewCard);
     }
-    setDisplayLane(finalLane);
+
+    // Determine what to display based on game outcome
+    if (currentLives === 0) {
+      // If the game is LOST, display only the cards won *before* this round.
+      setDisplayLane(laneCards);
+    } else {
+      // If the game is WON or CONTINUES, display the lane with the newly added card.
+      setDisplayLane(finalLaneWithNewCard);
+    }
+    // --- MODIFICATION END ---
 
     if (currentLives === 0) {
       setGameStatus("game-lost");
@@ -156,7 +169,7 @@ const GamePage = () => {
       });
     } else if (currentRoundsWon === 3) {
       setGameStatus("game-won");
-      await api.endGame(gameId, "won", finalLane.length);
+      await api.endGame(gameId, "won", finalLaneWithNewCard.length);
       setModalInfo({
         title: "You Win!",
         message: "You successfully collected all the cards!",
@@ -190,6 +203,7 @@ const GamePage = () => {
     }
   };
 
+  // ... (the rest of the file remains the same, no other functions need changes)
   const handleTimeUp = () => {
     if (isLocked) return;
     setRoundOutcome({ wasCorrect: false });

@@ -16,9 +16,8 @@ function ActionsPage() {
       // This function calls POST /api/games as per the guide
       const newGame = await api.createNewGame();
 
-      // FIX: Check for 'newGame.gameId' instead of 'newGame.id'
+      // Check for 'newGame.gameId' instead of 'newGame.id'
       if (newGame && newGame.gameId) {
-        // FIX: Navigate using 'newGame.gameId'
         navigate(`/play/${newGame.gameId}`);
       } else {
         // This error will now only be thrown if the API response is truly invalid
