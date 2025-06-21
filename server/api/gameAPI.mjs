@@ -67,4 +67,15 @@ router.get("/", isLoggedIn, async (req, res, next) => {
   }
 });
 
+// Abort an ongoing game
+router.post("/:id/abort", isLoggedIn, async (req, res, next) => {
+  try {
+    await gameDAO.abortGame(req.params.id);
+    // sendBeacon expects a 200-level response, but doesn't process the body.
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

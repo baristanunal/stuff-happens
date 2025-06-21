@@ -75,9 +75,33 @@ const GamePage = () => {
 
   const sensors = useSensors(useSensor(PointerSensor));
 
+  // --- MODIFICATION START: Abort game on component unmount ---
+  useEffect(() => {
+    // This function will be called when the component is unmounted
+    return () => {
+      // We only want to abort if the game is currently 'playing' or 'loading-next'
+      // We use a ref to get the most current gameStatus, as the cleanup function
+      // captures the state from the initial render.
+      if (
+        gameStatusRef.current === "playing" ||
+        gameStatusRef.current === "loading-next"
+      ) {
+        const url = `http://localhost:3001/api/games/${gameId}/abort`;
+        // Use navigator.sendBeacon for reliable "fire and forget" requests on page unload.
+        navigator.sendBeacon(url);
+      }
+    };
+  }, [gameId]); // Dependency array ensures cleanup runs for the correct gameId
+
+  // Create a ref to hold the current gameStatus
+  const gameStatusRef = useRef(gameStatus);
+  useEffect(() => {
+    gameStatusRef.current = gameStatus;
+  }, [gameStatus]);
+  // --- MODIFICATION END ---
+
   // --- Initial Game Setup ---
   useEffect(() => {
-    // ... (no changes in this function)
     if (initStarted.current) return;
     initStarted.current = true;
 
@@ -132,25 +156,19 @@ const GamePage = () => {
     setLives(currentLives);
     setRoundsWon(currentRoundsWon);
 
-    // --- MODIFICATION START ---
     const finalLaneWithNewCard = [...laneCards, revealedCard].sort(
       (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
     );
 
     if (wasCorrect) {
-      // If correct, the "true" lane of won cards gets updated
       setLaneCards(finalLaneWithNewCard);
     }
 
-    // Determine what to display based on game outcome
     if (currentLives === 0) {
-      // If the game is LOST, display only the cards won *before* this round.
       setDisplayLane(laneCards);
     } else {
-      // If the game is WON or CONTINUES, display the lane with the newly added card.
       setDisplayLane(finalLaneWithNewCard);
     }
-    // --- MODIFICATION END ---
 
     if (currentLives === 0) {
       setGameStatus("game-lost");
@@ -203,7 +221,6 @@ const GamePage = () => {
     }
   };
 
-  // ... (the rest of the file remains the same, no other functions need changes)
   const handleTimeUp = () => {
     if (isLocked) return;
     setRoundOutcome({ wasCorrect: false });
@@ -389,8 +406,6 @@ const GamePage = () => {
           )}
         </div>
 
-        {/* --- MODIFICATION START: Split modal rendering --- */}
-
         {/* Game Over Modal with Summary */}
         {isGameOver && (
           <div className="modal-overlay">
@@ -404,7 +419,6 @@ const GamePage = () => {
               </h2>
               <p>{modalInfo.message}</p>
 
-              {/* Game Summary Section */}
               <div className="game-summary">
                 <h4>Final Card Order:</h4>
                 <div className="summary-lane">
@@ -414,9 +428,7 @@ const GamePage = () => {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="modal-actions">
-                {/* THIS IS THE FIX: Added optional chaining '?.' */}
                 {modalInfo.buttons?.map((button, index) => (
                   <button
                     key={index}
@@ -439,8 +451,6 @@ const GamePage = () => {
             buttons={modalInfo.buttons}
           />
         )}
-
-        {/* --- MODIFICATION END --- */}
 
         {!isLocked && (
           <div className="game-actions">

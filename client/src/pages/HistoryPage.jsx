@@ -15,6 +15,7 @@ const HistoryPage = () => {
       try {
         setLoading(true);
         const gamesData = await api.getGameHistory();
+        // Sort the games by startTime in descending order (newest first)
         gamesData.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
         setGames(gamesData);
       } catch (err) {
@@ -48,14 +49,11 @@ const HistoryPage = () => {
               <header className="history-game-header">
                 <div className="header-info">
                   <h3>
-                    Game Result:{" "}
-                    <span
-                      className={`result-badge ${
-                        game.result === "won" ? "won" : "lost"
-                      }`}
-                    >
+                    Game Result: {/* --- MODIFICATION START --- */}
+                    <span className={`result-badge ${game.result}`}>
                       {game.result}
                     </span>
+                    {/* --- MODIFICATION END --- */}
                   </h3>
                   <p>
                     Finished on:{" "}
@@ -65,10 +63,13 @@ const HistoryPage = () => {
                     )}
                   </p>
                 </div>
-                <div className="header-total">
-                  <span>Total Cards Collected</span>
-                  <span className="total-cards-value">{game.totalCards}</span>
-                </div>
+                {/* Conditionally render total cards only if the game was not aborted */}
+                {game.result !== "aborted" && (
+                  <div className="header-total">
+                    <span>Total Cards Collected</span>
+                    <span className="total-cards-value">{game.totalCards}</span>
+                  </div>
+                )}
               </header>
 
               <div className="history-card-lane">

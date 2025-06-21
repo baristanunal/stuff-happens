@@ -705,3 +705,7 @@ h1.game-title {
   background-color: var(--accent-red-light);
   color: var(--accent-red-dark);
 }
+
+.result-badge.aborted {
+  background-color: #6c757d; /* A neutral bootstrap 'secondary' grey */
+}

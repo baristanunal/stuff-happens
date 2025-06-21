@@ -306,8 +306,8 @@ const runSetup = async () => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       userId INTEGER NOT NULL,
       startTime TEXT DEFAULT CURRENT_TIMESTAMP,
-      status TEXT NOT NULL CHECK(status IN ('ongoing', 'finished')),
-      result TEXT CHECK(result IN ('won', 'lost')),
+      status TEXT NOT NULL CHECK(status IN ('ongoing', 'finished', 'aborted')),
+      result TEXT CHECK(result IN ('won', 'lost', 'aborted')),
       totalCards INTEGER,
       FOREIGN KEY(userId) REFERENCES users(id)
     );
