@@ -1,6 +1,7 @@
 // client/src/pages/HistoryPage.jsx
 
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom"; // 1. Import useNavigate
 import * as api from "../api";
 import Card from "../components/Card";
 import { format } from "date-fns";
@@ -9,13 +10,13 @@ const HistoryPage = () => {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate(); // 2. Get the navigate function
 
   useEffect(() => {
     const fetchHistory = async () => {
       try {
         setLoading(true);
         const gamesData = await api.getGameHistory();
-        // Sort the games by startTime in descending order (newest first)
         gamesData.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
         setGames(gamesData);
       } catch (err) {
@@ -49,11 +50,10 @@ const HistoryPage = () => {
               <header className="history-game-header">
                 <div className="header-info">
                   <h3>
-                    Game Result: {/* --- MODIFICATION START --- */}
+                    Game Result:{" "}
                     <span className={`result-badge ${game.result}`}>
                       {game.result}
                     </span>
-                    {/* --- MODIFICATION END --- */}
                   </h3>
                   <p>
                     Finished on:{" "}
@@ -63,7 +63,6 @@ const HistoryPage = () => {
                     )}
                   </p>
                 </div>
-                {/* Conditionally render total cards only if the game was not aborted */}
                 {game.result !== "aborted" && (
                   <div className="header-total">
                     <span>Total Cards Collected</span>
@@ -71,7 +70,6 @@ const HistoryPage = () => {
                   </div>
                 )}
               </header>
-
               <div className="history-card-lane">
                 {game.rounds.map(({ roundNumber, status, card }) => (
                   <div key={card.id} className="history-card-wrapper">
@@ -103,6 +101,12 @@ const HistoryPage = () => {
           ))}
         </div>
       )}
+      {/* 3. Add the Go Back button at the bottom */}
+      <div className="page-bottom-actions">
+        <button className="btn btn-primary" onClick={() => navigate(-1)}>
+          Go Back
+        </button>
+      </div>
     </div>
   );
 };

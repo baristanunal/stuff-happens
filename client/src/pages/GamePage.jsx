@@ -19,7 +19,7 @@ import Lives from "../components/Lives";
 import ResultModal from "../components/ResultModal";
 import "../App.css";
 
-// --- Draggable Wrapper ---
+// ... (Draggable and DropZone components remain the same)
 const Draggable = ({ id, children, isLocked, isDragging }) => {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id,
@@ -37,7 +37,6 @@ const Draggable = ({ id, children, isLocked, isDragging }) => {
   );
 };
 
-// --- Drop Zone ---
 const DropZone = ({ id }) => {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
@@ -48,7 +47,6 @@ const DropZone = ({ id }) => {
   );
 };
 
-// --- Main Game Page Component ---
 const GamePage = () => {
   const { gameId } = useParams();
   const navigate = useNavigate();
@@ -56,6 +54,7 @@ const GamePage = () => {
 
   // State Management
   const [gameStatus, setGameStatus] = useState("loading");
+  // ... (all other state declarations remain the same)
   const [laneCards, setLaneCards] = useState([]);
   const [displayLane, setDisplayLane] = useState([]);
   const [drawnCard, setDrawnCard] = useState(null);
@@ -75,37 +74,28 @@ const GamePage = () => {
 
   const sensors = useSensors(useSensor(PointerSensor));
 
-  // --- MODIFICATION START: Abort game on component unmount ---
   useEffect(() => {
-    // This function will be called when the component is unmounted
     return () => {
-      // We only want to abort if the game is currently 'playing' or 'loading-next'
-      // We use a ref to get the most current gameStatus, as the cleanup function
-      // captures the state from the initial render.
       if (
         gameStatusRef.current === "playing" ||
         gameStatusRef.current === "loading-next"
       ) {
         const url = `http://localhost:3001/api/games/${gameId}/abort`;
-        // Use navigator.sendBeacon for reliable "fire and forget" requests on page unload.
         navigator.sendBeacon(url);
       }
     };
-  }, [gameId]); // Dependency array ensures cleanup runs for the correct gameId
+  }, [gameId]);
 
-  // Create a ref to hold the current gameStatus
   const gameStatusRef = useRef(gameStatus);
   useEffect(() => {
     gameStatusRef.current = gameStatus;
   }, [gameStatus]);
-  // --- MODIFICATION END ---
 
-  // --- Initial Game Setup ---
   useEffect(() => {
     if (initStarted.current) return;
     initStarted.current = true;
-
     const setupGame = async () => {
+      // ... (setupGame logic remains the same)
       try {
         const initialCards = [];
         const drawnIds = new Set();
@@ -146,12 +136,17 @@ const GamePage = () => {
     setupGame();
   }, [gameId, navigate]);
 
-  // --- Game Logic ---
+  // Game Logic
   const processRoundResult = async (wasCorrect, revealedCard, isTimeout) => {
     const currentLives = wasCorrect ? lives : lives - 1;
     const currentRoundsWon = wasCorrect ? roundsWon + 1 : roundsWon;
     let title = wasCorrect ? "Round Won!" : "Wrong Prediction!";
     if (isTimeout) title = "Time's Up!";
+
+    // --- MODIFICATION START ---
+    // Determine the class for the modal title
+    const titleClassName = wasCorrect ? "text-success" : "text-danger";
+    // --- MODIFICATION END ---
 
     setLives(currentLives);
     setRoundsWon(currentRoundsWon);
@@ -210,6 +205,7 @@ const GamePage = () => {
       setModalInfo({
         title,
         message,
+        titleClassName, // Pass the class name to the modal
         buttons: [
           {
             label: "Next Round",
@@ -221,12 +217,12 @@ const GamePage = () => {
     }
   };
 
+  // ... (handleTimeUp, handleLockAnswer, handleNextRound, and Drag/Drop handlers remain the same)
   const handleTimeUp = () => {
     if (isLocked) return;
     setRoundOutcome({ wasCorrect: false });
     handleLockAnswer(true);
   };
-
   const handleLockAnswer = async (isTimeout = false) => {
     if (guessedPosition === null && !isTimeout) return;
     setIsLocked(true);
@@ -262,7 +258,6 @@ const GamePage = () => {
       });
     }
   };
-
   const handleNextRound = async () => {
     setGameStatus("loading-next");
     setModalInfo({ title: "" });
@@ -297,20 +292,16 @@ const GamePage = () => {
       });
     }
   };
-
-  // --- Drag and Drop Handlers ---
   const handleDragStart = (event) => {
     if (event.active.id !== drawnCard?.id) return;
     setActiveCard(drawnCard);
     setDisplayLane(laneCards);
   };
-
   const handleDragOver = (event) => {
     const { over } = event;
     const position = over ? parseInt(String(over.id).split("-")[1]) : null;
     setGuessedPosition(position);
   };
-
   const handleDragEnd = (event) => {
     setActiveCard(null);
     if (
@@ -329,22 +320,19 @@ const GamePage = () => {
     }
   };
 
-  // --- Render Logic ---
-  if (gameStatus === "loading") {
-    return <div className="loading-container">Loading Game...</div>;
-  }
-
   const isGameOver = gameStatus === "game-won" || gameStatus === "game-lost";
   const showTimer = gameStatus === "playing" && !isLocked;
 
   return (
     <DndContext
+      // ... (DndContext props remain the same)
       sensors={sensors}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
       <div className="game-page">
+        {/* ... (game header and board remain the same) ... */}
         <div className="game-header">
           <h1 className="game-title">Game On!</h1>
           <p className="game-instructions">
@@ -368,7 +356,6 @@ const GamePage = () => {
             </div>
           </div>
         </div>
-
         <div className="game-board-container">
           <div className="game-lane">
             {!isLocked && <DropZone id="drop-0" />}
@@ -392,7 +379,6 @@ const GamePage = () => {
               </React.Fragment>
             ))}
           </div>
-
           {drawnCard && !isCardPlaced && !isLocked && (
             <div className="drawn-card-area">
               <Draggable
@@ -405,8 +391,6 @@ const GamePage = () => {
             </div>
           )}
         </div>
-
-        {/* Game Over Modal with Summary */}
         {isGameOver && (
           <div className="modal-overlay">
             <div className="modal-content">
@@ -418,7 +402,6 @@ const GamePage = () => {
                 {modalInfo.title}
               </h2>
               <p>{modalInfo.message}</p>
-
               <div className="game-summary">
                 <h4>Final Card Order:</h4>
                 <div className="summary-lane">
@@ -427,7 +410,6 @@ const GamePage = () => {
                   ))}
                 </div>
               </div>
-
               <div className="modal-actions">
                 {modalInfo.buttons?.map((button, index) => (
                   <button
@@ -442,16 +424,15 @@ const GamePage = () => {
             </div>
           </div>
         )}
-
-        {/* Round Over & Error Modals (No Summary) */}
         {(gameStatus === "round-over" || gameStatus === "error") && (
           <ResultModal
             title={modalInfo.title}
             message={modalInfo.message}
             buttons={modalInfo.buttons}
+            // Pass the new prop here
+            titleClassName={modalInfo.titleClassName}
           />
         )}
-
         {!isLocked && (
           <div className="game-actions">
             <button
@@ -464,7 +445,6 @@ const GamePage = () => {
           </div>
         )}
       </div>
-
       <DragOverlay>
         {activeCard ? <Card card={activeCard} isIndexVisible={false} /> : null}
       </DragOverlay>

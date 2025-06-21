@@ -697,15 +697,27 @@ h1.game-title {
 }
 
 .round-status.won {
-  background-color: var(--accent-green-light);
-  color: var(--accent-green-dark);
+  color: var(--accent-green);
+  background-color: transparent;
+  font-weight: 700;
 }
 
 .round-status.lost {
-  background-color: var(--accent-red-light);
-  color: var(--accent-red-dark);
+  color: var(--accent-red);
+  background-color: transparent;
+  font-weight: 700;
 }
 
 .result-badge.aborted {
-  background-color: #6c757d; /* A neutral bootstrap 'secondary' grey */
+  background-color: #6c757d;
+}
+
+/* --- Centered Action Button Container --- */
+.page-bottom-actions {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
 }
