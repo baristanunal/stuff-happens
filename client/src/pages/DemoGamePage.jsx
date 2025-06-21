@@ -15,7 +15,7 @@ import { CSS } from "@dnd-kit/utilities";
 import * as api from "../api";
 import Card from "../components/Card.jsx";
 import Timer from "../components/Timer.jsx";
-import "../DemoGame.css";
+import "../App.css";
 
 // --- Reusable Draggable Component ---
 const Draggable = ({ id, children, isLocked, isDragging }) => {

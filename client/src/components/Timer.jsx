@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "./Timer.css";
+import "../App.css";
 
 /**
  * A reusable countdown timer component.

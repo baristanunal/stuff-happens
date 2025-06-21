@@ -17,7 +17,7 @@ import Card from "../components/Card";
 import Timer from "../components/Timer";
 import Lives from "../components/Lives";
 import ResultModal from "../components/ResultModal";
-import "../DemoGame.css";
+import "../App.css";
 
 // --- Draggable Wrapper ---
 const Draggable = ({ id, children, isLocked, isDragging }) => {

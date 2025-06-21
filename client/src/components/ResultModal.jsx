@@ -1,5 +1,5 @@
 import React from "react";
-import "./ResultModal.css";
+import "../App.css";
 
 /**
  * A reusable modal for displaying results or messages.
