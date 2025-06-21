@@ -15,6 +15,7 @@ const HistoryPage = () => {
       try {
         setLoading(true);
         const gamesData = await api.getGameHistory();
+        gamesData.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
         setGames(gamesData);
       } catch (err) {
         setError("Failed to load game history. Please try again later.");
