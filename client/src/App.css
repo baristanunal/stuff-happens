@@ -172,6 +172,7 @@
 
 /* --- Card Component --- */
 /* === Card Styles === */
+/* === Card Styles === */
 .card {
   background-color: var(--surface-color);
   border: 2px solid var(--border-color);
@@ -181,7 +182,7 @@
   transition: box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   flex-direction: column;
-  height: 210px;
+  height: 300px;
 }
 
 .card:hover {
@@ -195,6 +196,7 @@
   height: 120px;
   padding: 0.5rem;
   box-sizing: border-box;
+  flex-shrink: 0; /* Prevent this from shrinking */
 }
 
 .card-image-container img {
@@ -212,13 +214,19 @@
   flex-direction: column;
   flex-grow: 1;
   justify-content: space-between;
+  overflow: hidden; /* Prevent content from spilling out */
 }
 
 .card-title {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-primary);
-  flex-grow: 1;
+  height: 100px; /* Changed from min-height to height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden; /* Hide overflowing text */
+  text-overflow: ellipsis; /* Add "..." to long text */
 }
 
 .card-index-wrapper {

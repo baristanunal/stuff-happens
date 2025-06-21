@@ -1,13 +1,23 @@
-/* Styles for DemoGamePage and GamePage */
+/* client/src/DemoGame.css */
 
+/* --- General Page Layout --- */
 .game-page {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1rem;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+/* --- Header & Status --- */
+.game-header {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .game-title {
@@ -18,54 +28,99 @@
 .game-instructions {
   font-size: 1.1rem;
   color: var(--text-secondary);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   max-width: 500px;
   text-align: center;
 }
 
-.game-lane {
-  gap: 1rem; /* Reduced gap */
-  border: 2px dashed var(--border-color);
+/* MODIFICATION: Added status bar styles for the timer */
+.game-status-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.game-status-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* --- Board, Lane, and Drawn Card --- */
+
+/* MODIFICATION: New container for the board layout */
+.game-board-container {
+  margin-top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
   width: 100%;
-  margin-bottom: 2rem;
+  padding: 0 2rem;
+  box-sizing: border-box;
+}
+
+/* MODIFICATION: Adjusted game lane styles */
+.game-lane {
+  display: flex;
+  flex-grow: 1; /* Allows the lane to take up available space */
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem;
+  min-height: 220px;
+  background-color: var(--background-dark);
+  border-radius: var(--border-radius);
+  border: 2px solid var(--border-color);
 }
 
 .drop-zone {
-  flex-basis: 20px; /* Give drop zones a base width */
-  flex-grow: 1;
-  min-height: 240px;
+  height: 210px;
+  width: 20px;
   border-radius: var(--border-radius);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-  border: 2px solid transparent;
+  transition: background-color 0.2s ease-in-out;
+  flex-shrink: 0;
 }
 
 .drop-zone-over {
-  background-color: rgba(0, 123, 255, 0.1) !important;
-  border-color: var(--primary-color) !important;
+  background-color: rgba(0, 123, 255, 0.25) !important;
 }
 
-.card.placeholder {
-  opacity: 0.5;
-  border-style: dashed;
+.drawn-card-area {
+  padding-left: 2rem;
+  border-left: 2px dashed var(--border-color);
+  display: flex;
+  align-items: flex-start;
+  height: 220px;
 }
 
-/* --- Drawn Card & Actions --- */
-
+/* REMOVED: Old styling for the drawn card area at the bottom */
+/*
 .drawn-card-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 250px; /* Reserve space so layout doesn't jump */
+  min-height: 250px;
   width: 100%;
   margin-bottom: 1rem;
 }
+*/
 
 .game-actions {
-  margin-top: 1rem;
+  margin-top: 2rem;
 }
 
 /* --- Modal for Results --- */
-
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -85,8 +140,8 @@
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-md);
   text-align: center;
-  max-width: 400px;
-  width: 90%;
+  max-width: 90%;
+  width: 550px; /* A slightly larger modal */
 }
 
 .modal-content h2 {
@@ -96,10 +151,26 @@
 
 .modal-content p {
   font-size: 1.2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.game-summary {
+  margin-top: 1.5rem;
+  width: 100%;
+  border-top: 1px solid var(--border-color);
+  padding-top: 1.5rem;
+}
+
+.summary-lane {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.5rem;
+  overflow-x: auto;
 }
 
 .modal-actions {
+  margin-top: 1.5rem;
   display: flex;
   justify-content: center;
   gap: 1rem;

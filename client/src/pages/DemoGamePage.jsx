@@ -1,3 +1,5 @@
+// client/src/pages/DemoGamePage.jsx
+
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -146,18 +148,13 @@ const DemoGamePage = () => {
     setIsLocked(true);
 
     try {
-      // Call verifyDemo to get the full card details, even on time up
       const payload = {
         initialCards: initialLane,
         drawnCardId: drawnCard.id,
-        guessedPosition: -1, // -1 indicates no guess was made
+        guessedPosition: -1,
       };
       const result = await api.verifyDemo(payload);
-
-      // Set the result, adding our custom "reason" for the modal title
       setRoundResult({ ...result, reason: "Time's Up!" });
-
-      // Display the final correct lane
       const finalLane = [...initialLane];
       finalLane.splice(result.correctPosition, 0, result.drawnCard);
       setDisplayLane(finalLane);
@@ -181,6 +178,8 @@ const DemoGamePage = () => {
     return roundResult.wasCorrect ? "Correct!" : "Wrong!";
   };
 
+  const showTimer = !isLoading && !isLocked;
+
   return (
     <DndContext
       sensors={sensors}
@@ -189,35 +188,57 @@ const DemoGamePage = () => {
       onDragEnd={handleDragEnd}
     >
       <div className="game-page">
-        {!isLoading && !isLocked && (
-          <Timer duration={30} onTimeUp={handleTimeUp} isPaused={isLocked} />
-        )}
         <div className="game-header">
           <h1 className="game-title">Demo Round</h1>
-        </div>
-        <p className="game-instructions">
-          Drag the new card from the bottom into its correct position in the
-          lane.
-        </p>
-
-        <div className="game-lane">
-          {!isLocked && <DropZone id="drop-0" />}
-          {displayLane.map((card, index) => (
-            <React.Fragment key={card.id}>
-              {card.id === drawnCard?.id ? (
-                <Draggable
-                  id={card.id}
-                  isLocked={isLocked}
-                  isDragging={!!activeCard}
-                >
-                  <Card card={card} isIndexVisible={isLocked} />
-                </Draggable>
-              ) : (
-                <Card card={card} isIndexVisible={true} />
+          <p className="game-instructions">
+            Drag the new card into its correct position in the lane.
+          </p>
+          <div className="game-status-bar">
+            <div className="game-status-item">
+              <span>Time Left: </span>
+              {showTimer && (
+                <Timer
+                  duration={30}
+                  onTimeUp={handleTimeUp}
+                  isPaused={isLocked}
+                />
               )}
-              {!isLocked && <DropZone id={`drop-${index + 1}`} />}
-            </React.Fragment>
-          ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="game-board-container">
+          <div className="game-lane">
+            {!isLocked && <DropZone id="drop-0" />}
+            {displayLane.map((card, index) => (
+              <React.Fragment key={card.id}>
+                {card.id === drawnCard?.id ? (
+                  <Draggable
+                    id={card.id}
+                    isLocked={isLocked}
+                    isDragging={!!activeCard}
+                  >
+                    <Card card={card} isIndexVisible={isLocked} />
+                  </Draggable>
+                ) : (
+                  <Card card={card} isIndexVisible={true} />
+                )}
+                {!isLocked && <DropZone id={`drop-${index + 1}`} />}
+              </React.Fragment>
+            ))}
+          </div>
+
+          {!isLocked && drawnCard && !isCardPlaced && (
+            <div className="drawn-card-area">
+              <Draggable
+                id={drawnCard.id}
+                isLocked={isLocked}
+                isDragging={!!activeCard}
+              >
+                <Card card={drawnCard} isIndexVisible={false} />
+              </Draggable>
+            </div>
+          )}
         </div>
 
         {isLocked && roundResult && (
@@ -234,7 +255,6 @@ const DemoGamePage = () => {
                 The card's bad luck index was{" "}
                 <strong>{roundResult.drawnCard.index}</strong>.
               </p>
-
               <div className="game-summary">
                 <h4>Correct Order:</h4>
                 <div className="summary-lane">
@@ -243,7 +263,6 @@ const DemoGamePage = () => {
                   ))}
                 </div>
               </div>
-
               <div className="modal-actions">
                 <button onClick={playAgain} className="btn btn-primary">
                   Play Demo Again
@@ -253,18 +272,6 @@ const DemoGamePage = () => {
                 </button>
               </div>
             </div>
-          </div>
-        )}
-
-        {!isLocked && drawnCard && !isCardPlaced && (
-          <div className="drawn-card-container">
-            <Draggable
-              id={drawnCard.id}
-              isLocked={isLocked}
-              isDragging={!!activeCard}
-            >
-              <Card card={drawnCard} isIndexVisible={false} />
-            </Draggable>
           </div>
         )}
 
