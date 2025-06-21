@@ -49,7 +49,7 @@ const cardData = [
     index: 11,
   },
   {
-    title: "They’ve neverintroduced you as their partner. Only as 'a friend'.",
+    title: "They’ve never introduced you as their partner. Only as 'a friend'.",
     image: "image8",
     index: 12,
   },

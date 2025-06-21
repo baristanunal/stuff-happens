@@ -71,7 +71,6 @@ const GamePage = () => {
     message: "",
     buttons: [],
   });
-  // FIX: New state to hold the result of the round for rendering
   const [roundOutcome, setRoundOutcome] = useState(null);
 
   const sensors = useSensors(useSensor(PointerSensor));
@@ -193,7 +192,6 @@ const GamePage = () => {
 
   const handleTimeUp = () => {
     if (isLocked) return;
-    // FIX: Set outcome state for timeout
     setRoundOutcome({ wasCorrect: false });
     handleLockAnswer(true);
   };
@@ -212,7 +210,6 @@ const GamePage = () => {
       );
       const wasCorrect = !isTimeout && guessedPosition === correctPosition;
 
-      // FIX: Set the outcome state so the render function knows the result
       setRoundOutcome({ wasCorrect });
 
       const { roundId } = await api.createRound(
@@ -256,11 +253,10 @@ const GamePage = () => {
       setIsCardPlaced(false);
       setGuessedPosition(null);
       setIsLocked(false);
-      // FIX: Reset the round outcome for the next round
       setRoundOutcome(null);
+      setGameStatus("playing");
     } catch (err) {
       console.error(err);
-      setGameStatus("error");
       setModalInfo({
         title: "Error",
         message: "Failed to load the next round.",
@@ -318,17 +314,29 @@ const GamePage = () => {
       onDragEnd={handleDragEnd}
     >
       <div className="game-page">
-        {showTimer && (
-          <Timer duration={30} onTimeUp={handleTimeUp} isPaused={isLocked} />
-        )}
-        <div className="game-hud">
-          <Lives count={lives} total={3} />
+        <div className="game-header">
+          <h1 className="game-title">Game On!</h1>
+          <p className="game-instructions">
+            Drag the new card into its correct position in the lane.
+          </p>
+          <div className="game-status-bar">
+            <div className="game-status-item">
+              <span>Lives: </span>
+              <Lives count={lives} total={3} />
+            </div>
+            <div className="status-separator"></div>
+            <div className="game-status-item">
+              <span>Time Left: </span>
+              {showTimer && (
+                <Timer
+                  duration={30}
+                  onTimeUp={handleTimeUp}
+                  isPaused={isLocked}
+                />
+              )}
+            </div>
+          </div>
         </div>
-
-        <h1 className="game-title">Game On!</h1>
-        <p className="game-instructions">
-          Drag the new card into its correct position in the lane.
-        </p>
 
         <div className="game-board-container">
           <div className="game-lane">
@@ -341,7 +349,6 @@ const GamePage = () => {
                     isLocked={isLocked}
                     isDragging={!!activeCard}
                   >
-                    {/* FIX: Use the new roundOutcome state variable */}
                     <Card
                       card={card}
                       isIndexVisible={isLocked && roundOutcome?.wasCorrect}

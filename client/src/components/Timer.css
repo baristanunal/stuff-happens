@@ -1,16 +1,14 @@
-.timer-wrapper {
-  background-color: var(--surface-color);
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.5rem 1rem;
-  box-shadow: var(--shadow-sm);
-}
+/* Replace the entire content of Timer.css with this */
 
 .timer-text {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  transition: color 0.3s ease;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1.5rem; /* Made smaller for a more minimal look */
+  font-weight: bold;
+  color: var(--text-primary); /* Use primary text color */
+  transition: color 0.3s ease, transform 0.3s ease;
+  padding: 0.5rem;
+  min-width: 40px; /* Ensures a consistent size */
+  text-align: center;
 }
 
 .timer-text.orange {
@@ -27,7 +25,7 @@
     transform: scale(1);
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.05);
   }
   100% {
     transform: scale(1);

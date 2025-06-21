@@ -253,77 +253,86 @@
 }
 
 /* --- Game Page Layout & Components --- */
+
 .game-page {
-  position: relative; /* This is the new line */
+  width: 100%;
+  padding: 2rem;
+  box-sizing: border-box;
+  /* Add these styles to match the working demo */
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2rem;
-  min-height: 100vh;
+  margin: 0 auto; /* Ensures it's centered if max-width is ever added */
 }
-.game-title {
-  margin-top: 6rem;
-}
-.game-hud {
+
+.game-header {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 2rem;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  padding: 1rem;
-  margin-bottom: 1rem;
-  background-color: var(--surface-color);
-  border-radius: var(--border-radius);
-  border: 1px solid var(--border-color);
 }
-.hud-item {
+
+h1.game-title {
+  margin: 0;
+  padding: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.game-instructions {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.game-status-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.game-status-item {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-.hud-item span {
-  font-variant-numeric: tabular-nums;
-}
-.timer {
-  color: var(--accent-yellow);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
-.game-board {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 2rem;
-  margin-top: 2rem;
-  min-height: 280px; /* Give the board some height */
+.status-separator {
+  width: 1px;
+  height: 24px;
+  background-color: var(--border-color);
 }
 
 .game-board-container {
+  margin-top: 0;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   gap: 2rem;
   width: 100%;
-  margin-top: 2rem;
-  padding: 0 2rem; /* Add padding to prevent touching screen edges */
+  padding: 0 2rem;
   box-sizing: border-box;
-}
-
-.drawn-card-container {
-  padding: 1rem;
-  border: 2px dashed #495057;
-  border-radius: 12px;
-  width: 200px; /* Match card width */
-  height: 260px; /* Match card height */
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 .game-lane {
   display: flex;
-  flex-grow: 1; /* Allow lane to take up available space */
-  justify-content: space-around; /* FIX #1: Evenly space items */
-  align-items: flex-start; /* FIX #5: Align cards to the top */
+  flex-grow: 1;
+  justify-content: space-around;
+  align-items: flex-start;
   gap: 0.5rem;
   padding: 1rem;
   min-height: 220px;
@@ -337,7 +346,7 @@
   width: 20px;
   border-radius: var(--border-radius);
   transition: background-color 0.2s ease-in-out;
-  flex-shrink: 0; /* Prevent drop zones from shrinking */
+  flex-shrink: 0;
 }
 
 .drop-zone-over {
@@ -348,7 +357,7 @@
   padding-left: 2rem;
   border-left: 2px dashed var(--border-color);
   display: flex;
-  align-items: flex-start; /* Align card to the top */
+  align-items: flex-start;
   height: 220px;
 }
 
@@ -367,7 +376,7 @@
     flex-direction: column;
   }
   .game-lane {
-    flex-wrap: wrap; /* Allow cards to wrap on small screens */
+    flex-wrap: wrap;
   }
 }
 
@@ -381,7 +390,7 @@
 }
 
 .page-logo-container img {
-  height: 120px; /* This is >2x bigger than the original 50px */
+  height: 120px;
   transition: transform 0.2s ease-in-out;
 }
 
@@ -405,50 +414,7 @@
 }
 
 /* --- Timer Component Styles --- */
-
-.timer-wrapper {
-  position: absolute;
-  top: 2rem;
-  right: 2rem;
-}
-
-.timer-text {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: #e9ecef;
-  background-color: rgba(0, 0, 0, 0.2);
-  border: 3px solid #6c757d;
-  border-radius: 12px;
-  width: 70px;
-  height: 70px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.timer-text.orange {
-  border-color: #fd7e14;
-  color: #fd7e14;
-}
-
-.timer-text.red {
-  border-color: #dc3545;
-  color: #dc3545;
-  animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
+/* You should have updated Timer.css separately, but if any old styles are here, they can be removed */
 
 /* --- Modal & Game Summary Styles --- */
 .modal-overlay {
@@ -457,16 +423,15 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.7); /* Slightly darker for more contrast */
+  background-color: rgba(0, 0, 0, 0.7);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
 }
 
-/* Using a more specific selector to ensure these styles apply */
 .modal-overlay .modal-content {
-  background-color: white !important; /* Use !important to force the override */
+  background-color: white !important;
   color: #212529;
   padding: 2rem;
   border-radius: var(--border-radius);
@@ -518,7 +483,7 @@
 /* --- Lives Component Styles --- */
 .lives-container {
   display: flex;
-  gap: 0.5rem; /* Space between hearts */
+  gap: 0.5rem;
 }
 
 .heart-icon {
@@ -532,6 +497,6 @@
 }
 
 .heart-icon.empty {
-  color: #adb5bd; /* A muted gray for lost lives */
+  color: #adb5bd;
 }
 /* ================================================= */
