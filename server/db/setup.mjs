@@ -196,7 +196,7 @@ const cardData = [
   },
   {
     title:
-      "They never told you they were seeing someone else — they just introduced you to her.",
+      "Instead of telling you they were seeing someone, they just introduced you.",
     image: "image36",
     index: 76,
   },

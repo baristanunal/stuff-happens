@@ -146,6 +146,14 @@ The API is built using **Node.js** and **Express** and communicates with the fro
   { "message": "Game ended." }
   ```
 
+#### `POST /api/games/:gameId/abort`
+
+- **Description**: Aborts an ongoing game prematurely.
+- **Response**:
+  ```json
+  { "message": "Game aborted." }
+  ```
+
 ---
 
 ### Card Management
@@ -170,9 +178,13 @@ The API is built using **Node.js** and **Express** and communicates with the fro
   { "gameId": <number>, "cardIds": [<id1>, <id2>, <id3>] }
   ```
 
-#### `GET /api/rounds/draw/:gameId`
+#### `GET /api/rounds/draw/:gameId?exclude=<id1,id2,...>`
 
-- **Description**: Draws a new card for the game.
+- **Description**: Draws a new card for the game, excluding already drawn card IDs.
+- **Response**:
+  ```json
+  { "id": ..., "title": "...", "cardIndex": ..., "image": "..." }
+  ```
 
 #### `POST /api/rounds`
 
@@ -188,6 +200,18 @@ The API is built using **Node.js** and **Express** and communicates with the fro
 - **Request Body**:
   ```json
   { "guessedCorrectly": <boolean>, "guessedPosition": <number> }
+  ```
+
+#### `POST /api/rounds/submit-guess`
+
+- **Description**: Submits a guess for a round.
+- **Request Body**:
+  ```json
+  { "gameId": <number>, "cardId": <number>, "guessedPosition": <number>, "roundNumber": <number> }
+  ```
+- **Response**:
+  ```json
+  { "correct": true | false }
   ```
 
 #### `GET /api/rounds/next-number/:gameId`
@@ -308,5 +332,5 @@ Stores each individual card round within a game.
 
 ## User Credentials (for testing)
 
-- `alice` / `test123`
-- `bob` / `test123`
+- `alice` / `test123` (user with 3 played games)
+- `bob` / `test123` (user with no played games)
