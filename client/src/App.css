@@ -345,16 +345,28 @@ h1.game-title {
   border: 2px solid var(--border-color);
 }
 
+/* --- MODIFICATION START --- */
 .drop-zone {
   height: 310px;
   flex: 0 0 40px;
   border-radius: var(--border-radius);
   transition: background-color 0.2s ease-in-out;
+  position: relative; /* Added for indicator positioning */
 }
 
-.drop-zone-over {
-  background-color: var(--primary-color-translucent);
+/* This is the new blue indicator, which appears when a card is dragged over the zone */
+.drop-zone.drop-zone-over::before {
+  content: "";
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  background-color: #0d6efd; /* A clear, vibrant blue */
+  border-radius: 2px;
 }
+/* --- MODIFICATION END --- */
 
 .drawn-card-area {
   padding-left: 1rem;

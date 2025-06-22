@@ -19,7 +19,6 @@ import Lives from "../components/Lives";
 import ResultModal from "../components/ResultModal";
 import "../App.css";
 
-// ... (Draggable and DropZone components remain the same)
 const Draggable = ({ id, children, isLocked, isDragging }) => {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id,
@@ -54,7 +53,6 @@ const GamePage = () => {
 
   // State Management
   const [gameStatus, setGameStatus] = useState("loading");
-  // ... (all other state declarations remain the same)
   const [laneCards, setLaneCards] = useState([]);
   const [displayLane, setDisplayLane] = useState([]);
   const [drawnCard, setDrawnCard] = useState(null);
@@ -143,10 +141,7 @@ const GamePage = () => {
     let title = wasCorrect ? "Round Won!" : "Wrong Prediction!";
     if (isTimeout) title = "Time's Up!";
 
-    // --- MODIFICATION START ---
-    // Determine the class for the modal title
     const titleClassName = wasCorrect ? "text-success" : "text-danger";
-    // --- MODIFICATION END ---
 
     setLives(currentLives);
     setRoundsWon(currentRoundsWon);
@@ -217,7 +212,6 @@ const GamePage = () => {
     }
   };
 
-  // ... (handleTimeUp, handleLockAnswer, handleNextRound, and Drag/Drop handlers remain the same)
   const handleTimeUp = () => {
     if (isLocked) return;
     setRoundOutcome({ wasCorrect: false });
@@ -325,14 +319,13 @@ const GamePage = () => {
 
   return (
     <DndContext
-      // ... (DndContext props remain the same)
       sensors={sensors}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
       <div className="game-page">
-        {/* ... (game header and board remain the same) ... */}
+        {}
         <div className="game-header">
           <h1 className="game-title">Game On!</h1>
           <p className="game-instructions">
