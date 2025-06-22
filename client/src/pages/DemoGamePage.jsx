@@ -61,6 +61,7 @@ const DemoGamePage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [isCardPlaced, setIsCardPlaced] = useState(false);
+  const [summaryLane, setSummaryLane] = useState([]);
 
   const sensors = useSensors(useSensor(PointerSensor));
 
@@ -133,12 +134,14 @@ const DemoGamePage = () => {
       const result = await api.verifyDemo(payload);
       setRoundResult(result);
 
-      // Only show the correctly placed card if the user was right.
-      // Otherwise, the lane stays in the incorrect state set by handleDragEnd.
       if (result.wasCorrect) {
-        const finalLane = [...initialLane];
-        finalLane.splice(result.correctPosition, 0, result.drawnCard);
+        const finalLane = [...initialLane, result.drawnCard].sort(
+          (a, b) => a.index - b.index
+        );
         setDisplayLane(finalLane);
+        setSummaryLane(finalLane); // Set summary lane for a correct guess
+      } else {
+        setSummaryLane(initialLane); // Set summary lane for an incorrect guess
       }
     } catch (err) {
       setError("Could not verify your answer. Please try again.");
@@ -155,12 +158,11 @@ const DemoGamePage = () => {
       const payload = {
         initialCards: initialLane,
         drawnCardId: drawnCard.id,
-        guessedPosition: -1, // Guessed -1 for timeout
+        guessedPosition: -1,
       };
       const result = await api.verifyDemo(payload);
-      // The result will always be `wasCorrect: false` for a timeout.
       setRoundResult({ ...result, reason: "Time's Up!" });
-      // No need to update the displayLane here, as the guess was wrong.
+      setSummaryLane(initialLane); // For a timeout, the summary is just the initial cards
     } catch (err) {
       setError("Could not retrieve game result. Please try again.");
       console.error(err);
@@ -265,6 +267,15 @@ const DemoGamePage = () => {
               ) : (
                 <p>Better luck next time!</p>
               )}
+
+              <div className="game-summary">
+                <h4>Final Card Order:</h4>
+                <div className="summary-lane">
+                  {summaryLane.map((card) => (
+                    <Card key={card.id} card={card} isIndexVisible={true} />
+                  ))}
+                </div>
+              </div>
 
               <div className="modal-actions">
                 <button onClick={playAgain} className="btn btn-primary">
