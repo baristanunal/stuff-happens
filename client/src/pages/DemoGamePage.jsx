@@ -133,9 +133,13 @@ const DemoGamePage = () => {
       const result = await api.verifyDemo(payload);
       setRoundResult(result);
 
-      const finalLane = [...initialLane];
-      finalLane.splice(result.correctPosition, 0, result.drawnCard);
-      setDisplayLane(finalLane);
+      // Only show the correctly placed card if the user was right.
+      // Otherwise, the lane stays in the incorrect state set by handleDragEnd.
+      if (result.wasCorrect) {
+        const finalLane = [...initialLane];
+        finalLane.splice(result.correctPosition, 0, result.drawnCard);
+        setDisplayLane(finalLane);
+      }
     } catch (err) {
       setError("Could not verify your answer. Please try again.");
       console.error(err);
@@ -151,13 +155,12 @@ const DemoGamePage = () => {
       const payload = {
         initialCards: initialLane,
         drawnCardId: drawnCard.id,
-        guessedPosition: -1,
+        guessedPosition: -1, // Guessed -1 for timeout
       };
       const result = await api.verifyDemo(payload);
+      // The result will always be `wasCorrect: false` for a timeout.
       setRoundResult({ ...result, reason: "Time's Up!" });
-      const finalLane = [...initialLane];
-      finalLane.splice(result.correctPosition, 0, result.drawnCard);
-      setDisplayLane(finalLane);
+      // No need to update the displayLane here, as the guess was wrong.
     } catch (err) {
       setError("Could not retrieve game result. Please try again.");
       console.error(err);
@@ -218,7 +221,10 @@ const DemoGamePage = () => {
                     isLocked={isLocked}
                     isDragging={!!activeCard}
                   >
-                    <Card card={card} isIndexVisible={isLocked} />
+                    <Card
+                      card={card}
+                      isIndexVisible={isLocked && roundResult?.wasCorrect}
+                    />
                   </Draggable>
                 ) : (
                   <Card card={card} isIndexVisible={true} />
@@ -251,27 +257,13 @@ const DemoGamePage = () => {
               >
                 {getModalTitle()}
               </h2>
-
-              {/* 1. Conditional Message */}
               {roundResult.wasCorrect ? (
                 <p>
-                  The card's bad luck index was{" "}
+                  Correct! The card's bad luck index was{" "}
                   <strong>{roundResult.drawnCard.index}</strong>.
                 </p>
               ) : (
-                <p>You have placed the card in a wrong place.</p>
-              )}
-
-              {/* 2. Conditional Game Summary */}
-              {roundResult.wasCorrect && (
-                <div className="game-summary">
-                  <h4>Correct Order:</h4>
-                  <div className="summary-lane">
-                    {displayLane.map((card) => (
-                      <Card key={card.id} card={card} isIndexVisible={true} />
-                    ))}
-                  </div>
-                </div>
+                <p>Better luck next time!</p>
               )}
 
               <div className="modal-actions">
