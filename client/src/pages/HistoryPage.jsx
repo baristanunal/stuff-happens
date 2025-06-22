@@ -1,7 +1,7 @@
 // client/src/pages/HistoryPage.jsx
 
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom"; // 1. Import useNavigate
+import { useNavigate } from "react-router-dom";
 import * as api from "../api";
 import Card from "../components/Card";
 import { format } from "date-fns";
@@ -10,7 +10,7 @@ const HistoryPage = () => {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const navigate = useNavigate(); // 2. Get the navigate function
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchHistory = async () => {
@@ -102,7 +102,10 @@ const HistoryPage = () => {
         </div>
       )}
       <div className="page-bottom-actions">
-        <button className="btn btn-primary" onClick={() => navigate(-1)}>
+        <button
+          className="btn btn-primary"
+          onClick={() => navigate("/actions")}
+        >
           Go Back
         </button>
       </div>
