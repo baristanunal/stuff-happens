@@ -9,8 +9,20 @@ const router = express.Router();
 router.get("/start", async (req, res, next) => {
   try {
     const allCards = await cardDAO.getAllCards();
-    const shuffled = allCards.sort(() => 0.5 - Math.random());
+
+    // 1. First, create a new array of unique cards.
+    // This prevents any possibility of duplicates, even if the database had them.
+    // We use a Map keyed by card.id to automatically handle uniqueness.
+    const uniqueCards = Array.from(
+      new Map(allCards.map((card) => [card.id, card])).values()
+    );
+
+    // 2. Shuffle the now-guaranteed-unique array of cards.
+    const shuffled = uniqueCards.sort(() => 0.5 - Math.random());
+
+    // 3. Take the first 3 cards from the shuffled, unique set.
     const demoCards = shuffled.slice(0, 3);
+
     res.json({ demoCards });
   } catch (err) {
     next(err);
@@ -61,16 +73,20 @@ router.post("/verify", async (req, res, next) => {
       image: drawnCard.image,
     };
 
-    // Only add the secret index if the guess was correct.
+    // Create the base response object.
+    const responsePayload = {
+      wasCorrect: wasCorrect,
+      drawnCard: cardToReturn,
+    };
+
+    // Conditionally add the secret information ONLY if the guess was correct.
     if (wasCorrect) {
       cardToReturn.index = drawnCard.index;
+      responsePayload.correctPosition = correctPosition;
     }
 
-    res.json({
-      wasCorrect: wasCorrect,
-      correctPosition: correctPosition,
-      drawnCard: cardToReturn, // Send the safe object, not the original.
-    });
+    // Send the final, secure payload.
+    res.json(responsePayload);
   } catch (err) {
     next(err);
   }
