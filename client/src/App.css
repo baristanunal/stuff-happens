@@ -180,7 +180,7 @@
   transition: box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   flex-direction: column;
-  height: 300px;
+  min-height: 300px;
   flex-shrink: 0;
 }
 
@@ -218,12 +218,11 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-primary);
-  height: 100px;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .card-index-wrapper {
