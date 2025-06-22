@@ -1,4 +1,4 @@
-// File: client/src/api/index.js
+// client/src/api/index.js
 
 const BASE_URL = "http://localhost:3001/api";
 
@@ -37,15 +37,12 @@ async function fetchAPI(url, options = {}) {
 }
 
 // --- User Authentication ---
-
 export const login = (username, password) =>
   fetchAPI("/users/login", {
     method: "POST",
     body: JSON.stringify({ username, password }),
   });
-
 export const logout = () => fetchAPI("/users/logout", { method: "POST" });
-
 export const checkSession = () => fetchAPI("/users/me");
 
 // --- Demo Game ---
@@ -59,29 +56,30 @@ export const verifyDemo = (payload) =>
   });
 
 // --- Full Game ---
-
-// Export a new function to call the abort endpoint
 export const abortGame = (gameId) =>
   fetchAPI(`/games/${gameId}/abort`, { method: "POST" });
-
 export const createNewGame = () => fetchAPI("/games", { method: "POST" });
-
 export const getGameHistory = () => fetchAPI("/games/with-rounds");
-
 export const endGame = (gameId, result, totalCards) =>
   fetchAPI(`/games/${gameId}/end`, {
     method: "POST",
     body: JSON.stringify({ result, totalCards }),
   });
-
 export const getCardById = (cardId) => fetchAPI(`/cards/${cardId}`);
 export const createInitialRounds = (gameId, cardIds) =>
   fetchAPI("/rounds/initial", {
     method: "POST",
     body: JSON.stringify({ gameId, cardIds }),
   });
-export const drawNewCardForGame = (gameId) =>
-  fetchAPI(`/rounds/draw/${gameId}`);
+
+export const drawNewCardForGame = (gameId, excludeIds = []) => {
+  let url = `/rounds/draw/${gameId}`;
+  if (excludeIds.length > 0) {
+    url += `?exclude=${excludeIds.join(",")}`;
+  }
+  return fetchAPI(url);
+};
+
 export const createRound = (gameId, cardId, roundNumber) =>
   fetchAPI("/rounds", {
     method: "POST",
@@ -92,6 +90,13 @@ export const updateRound = (roundId, guessedCorrectly, guessedPosition) =>
     method: "PATCH",
     body: JSON.stringify({ guessedCorrectly, guessedPosition }),
   });
+
+export const submitGuess = (gameId, cardId, guessedPosition, roundNumber) =>
+  fetchAPI("/rounds/submit-guess", {
+    method: "POST",
+    body: JSON.stringify({ gameId, cardId, guessedPosition, roundNumber }),
+  });
+
 export const getNextRoundNumber = (gameId) =>
   fetchAPI(`/rounds/next-number/${gameId}`);
 export const getFailedAttemptsCount = (gameId) =>

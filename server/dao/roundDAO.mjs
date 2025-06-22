@@ -10,17 +10,31 @@ export async function createInitialRounds(gameId, cardIds) {
   await Promise.all(promises);
 }
 
-export async function drawNewCard(gameId) {
+export async function drawNewCard(gameId, excludeIds = []) {
   const db = await dbPromise;
-  const sql = `
+
+  // Create placeholders for the IDs to exclude, e.g., (?, ?, ?)
+  const placeholders = excludeIds.map(() => "?").join(",");
+
+  // The base query excludes cards already in the 'rounds' table for this game
+  let sql = `
     SELECT * FROM cards
     WHERE id NOT IN (
       SELECT cardId FROM rounds WHERE gameId = ?
     )
-    ORDER BY RANDOM()
-    LIMIT 1
   `;
-  return db.get(sql, [gameId]);
+
+  const params = [gameId];
+
+  // If there are additional IDs to exclude, add them to the query and params
+  if (excludeIds.length > 0) {
+    sql += ` AND id NOT IN (${placeholders})`;
+    params.push(...excludeIds);
+  }
+
+  sql += ` ORDER BY RANDOM() LIMIT 1`;
+
+  return db.get(sql, params);
 }
 
 export async function createRound(gameId, cardId, roundNumber) {

@@ -51,7 +51,6 @@ const GamePage = () => {
   const navigate = useNavigate();
   const { setActiveGameId } = useAuth();
   const initStarted = useRef(false);
-
   const [gameStatus, setGameStatus] = useState("loading");
   const [laneCards, setLaneCards] = useState([]);
   const [displayLane, setDisplayLane] = useState([]);
@@ -71,27 +70,15 @@ const GamePage = () => {
   const [roundOutcome, setRoundOutcome] = useState(null);
 
   const sensors = useSensors(useSensor(PointerSensor));
-
-  // A ref is used to get the latest gameStatus inside the cleanup function,
-  // avoiding stale state issues.
   const gameStatusRef = useRef(gameStatus);
   useEffect(() => {
     gameStatusRef.current = gameStatus;
   }, [gameStatus]);
 
-  // --- MODIFICATION START ---
-  // This effect now handles BOTH mechanisms for aborting a game.
   useEffect(() => {
-    // 1. Register the active game with the context. This is for the logout case.
     setActiveGameId(gameId);
-
-    // 2. The cleanup function runs when the component unmounts for ANY reason.
     return () => {
-      // Un-register the game from the context.
       setActiveGameId(null);
-
-      // 3. For navigation or tab-close, send a beacon to abort.
-      // This is a reliable "fire-and-forget" request.
       if (
         gameStatusRef.current === "playing" ||
         gameStatusRef.current === "loading-next"
@@ -101,34 +88,37 @@ const GamePage = () => {
       }
     };
   }, [gameId, setActiveGameId]);
-  // --- MODIFICATION END ---
 
   useEffect(() => {
     if (initStarted.current) return;
     initStarted.current = true;
     const setupGame = async () => {
       try {
-        const initialCards = [];
-        const drawnIds = new Set();
-        while (initialCards.length < 3) {
-          const newCard = await api.drawNewCardForGame(gameId);
-          if (!drawnIds.has(newCard.id)) {
-            initialCards.push(newCard);
-            drawnIds.add(newCard.id);
+        const initialLane = await api.getLaneCards(gameId);
+        if (initialLane.length < 3) {
+          const initialCardsToDraw = 3 - initialLane.length;
+          const drawnCards = [];
+          const drawnCardIds = []; // Keep track of IDs drawn in this session
+
+          for (let i = 0; i < initialCardsToDraw; i++) {
+            // Pass the already drawn IDs to prevent duplicates
+            const newCard = await api.drawNewCardForGame(gameId, drawnCardIds);
+            drawnCards.push(newCard);
+            drawnCardIds.push(newCard.id); // Add the new ID to our tracking list
           }
+          await api.createInitialRounds(
+            gameId,
+            drawnCards.map((c) => c.id)
+          );
         }
-        await api.createInitialRounds(
-          gameId,
-          initialCards.map((c) => c.id)
-        );
-        const detailedInitialCards = await Promise.all(
-          initialCards.map((c) => api.getCardById(c.id))
-        );
-        const sortedInitial = [...detailedInitialCards].sort(
+
+        const currentLane = await api.getLaneCards(gameId);
+        const sortedInitial = [...currentLane].sort(
           (a, b) => a.index - b.index
         );
         setLaneCards(sortedInitial);
         setDisplayLane(sortedInitial);
+
         const firstCardToPlay = await api.drawNewCardForGame(gameId);
         setDrawnCard(firstCardToPlay);
         setGameStatus("playing");
@@ -147,7 +137,7 @@ const GamePage = () => {
     setupGame();
   }, [gameId, navigate]);
 
-  const processRoundResult = async (wasCorrect, revealedCard, isTimeout) => {
+  const processRoundResult = (wasCorrect, revealedCard, isTimeout) => {
     const currentLives = wasCorrect ? lives : lives - 1;
     const currentRoundsWon = wasCorrect ? roundsWon + 1 : roundsWon;
     let title = wasCorrect ? "Round Won!" : "Wrong Prediction!";
@@ -157,20 +147,18 @@ const GamePage = () => {
     setLives(currentLives);
     setRoundsWon(currentRoundsWon);
 
-    const finalLaneWithNewCard = [...laneCards, revealedCard].sort(
-      (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
-    );
     if (wasCorrect) {
+      const finalLaneWithNewCard = [...laneCards, revealedCard].sort(
+        (a, b) => a.index - b.index
+      );
       setLaneCards(finalLaneWithNewCard);
-    }
-    if (currentLives === 0) {
-      setDisplayLane(laneCards);
-    } else {
       setDisplayLane(finalLaneWithNewCard);
     }
+
     if (currentLives === 0) {
       setGameStatus("game-lost");
-      await api.endGame(gameId, "lost", laneCards.length);
+      api.endGame(gameId, "lost", laneCards.length);
+      setDisplayLane(laneCards);
       setModalInfo({
         title: "Game Over",
         message: "You've run out of lives!",
@@ -185,7 +173,10 @@ const GamePage = () => {
       });
     } else if (currentRoundsWon === 3) {
       setGameStatus("game-won");
-      await api.endGame(gameId, "won", finalLaneWithNewCard.length);
+      const finalLane = wasCorrect
+        ? [...laneCards, revealedCard].sort((a, b) => a.index - b.index)
+        : laneCards;
+      api.endGame(gameId, "won", finalLane.length);
       setModalInfo({
         title: "You Win!",
         message: "You successfully collected all the cards!",
@@ -201,9 +192,7 @@ const GamePage = () => {
     } else {
       setGameStatus("round-over");
       const message = wasCorrect
-        ? `The card's index was <strong>${
-            revealedCard.index ?? revealedCard.cardIndex
-          }</strong>.`
+        ? `Correct! The card's index was <strong>${revealedCard.index}</strong>.`
         : "Better luck next time!";
       setModalInfo({
         title,
@@ -222,28 +211,24 @@ const GamePage = () => {
 
   const handleTimeUp = () => {
     if (isLocked) return;
-    setRoundOutcome({ wasCorrect: false });
     handleLockAnswer(true);
   };
+
   const handleLockAnswer = async (isTimeout = false) => {
     if (guessedPosition === null && !isTimeout) return;
     setIsLocked(true);
+
     try {
-      const revealedCard = await api.getCardById(drawnCard.id);
-      const correctLane = [...laneCards, revealedCard].sort(
-        (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
-      );
-      const correctPosition = correctLane.findIndex(
-        (c) => c.id === revealedCard.id
-      );
-      const wasCorrect = !isTimeout && guessedPosition === correctPosition;
-      setRoundOutcome({ wasCorrect });
-      const { roundId } = await api.createRound(
+      const positionToSend = isTimeout ? -1 : guessedPosition;
+
+      const { wasCorrect, revealedCard } = await api.submitGuess(
         gameId,
         drawnCard.id,
+        positionToSend,
         nextRoundNumber
       );
-      await api.updateRound(roundId, wasCorrect, guessedPosition);
+
+      setRoundOutcome({ wasCorrect });
       processRoundResult(wasCorrect, revealedCard, isTimeout);
     } catch (err) {
       console.error(err);
@@ -256,20 +241,22 @@ const GamePage = () => {
       });
     }
   };
+
   const handleNextRound = async () => {
     setGameStatus("loading-next");
     setModalInfo({ title: "" });
     try {
       const newLaneFromApi = await api.getLaneCards(gameId);
-      const sortedLane = newLaneFromApi.sort(
-        (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
-      );
+      const sortedLane = newLaneFromApi.sort((a, b) => a.index - b.index);
+
       setLaneCards(sortedLane);
       setDisplayLane(sortedLane);
+
       const newDrawnCard = await api.drawNewCardForGame(gameId);
       const { nextRoundNumber: newRoundNum } = await api.getNextRoundNumber(
         gameId
       );
+
       setDrawnCard(newDrawnCard);
       setNextRoundNumber(newRoundNum);
       setIsCardPlaced(false);
@@ -290,15 +277,18 @@ const GamePage = () => {
   };
 
   const handleDragStart = (event) => {
+    // ... function continues as before
     if (event.active.id !== drawnCard?.id) return;
     setActiveCard(drawnCard);
     setDisplayLane(laneCards);
   };
+
   const handleDragOver = (event) => {
     const { over } = event;
     const position = over ? parseInt(String(over.id).split("-")[1]) : null;
     setGuessedPosition(position);
   };
+
   const handleDragEnd = (event) => {
     setActiveCard(null);
     if (
@@ -445,5 +435,4 @@ const GamePage = () => {
     </DndContext>
   );
 };
-
 export default GamePage;

@@ -1,6 +1,10 @@
+// server/api/roundAPI.mjs
+
 import express from "express";
 import { isLoggedIn } from "../middleware/authCheck.mjs";
 import * as roundDAO from "../dao/roundDAO.mjs";
+import * as cardDAO from "../dao/cardDAO.mjs";
+import { Card } from "../models/models.mjs";
 
 const router = express.Router();
 
@@ -18,9 +22,56 @@ router.post("/initial", isLoggedIn, async (req, res, next) => {
 // Draw a new card (not yet played)
 router.get("/draw/:gameId", isLoggedIn, async (req, res, next) => {
   try {
-    const card = await roundDAO.drawNewCard(req.params.gameId);
+    // Get the optional 'exclude' query param (e.g., ?exclude=1,5,10)
+    const { exclude } = req.query;
+    const excludeIds = exclude ? exclude.split(",") : [];
+
+    const card = await roundDAO.drawNewCard(req.params.gameId, excludeIds);
+
     if (!card) return res.status(404).json({ error: "No cards left to draw" });
-    res.json(card);
+
+    const { id, title, image } = card;
+    res.json({ id, title, image });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Submit a guess for a drawn card
+router.post("/submit-guess", isLoggedIn, async (req, res, next) => {
+  try {
+    const { gameId, cardId, guessedPosition, roundNumber } = req.body;
+
+    const drawnCard = await cardDAO.getCardById(cardId);
+    if (!drawnCard) {
+      return res.status(404).json({ error: "Drawn card not found." });
+    }
+
+    const laneCardsRaw = await roundDAO.getLaneCardsForGame(gameId);
+    const laneCards = laneCardsRaw.map(
+      (c) => new Card(c.id, c.title, c.image, c.cardIndex)
+    );
+
+    const correctLane = [...laneCards, drawnCard].sort(
+      (a, b) => a.index - b.index
+    );
+    const correctPosition = correctLane.findIndex((c) => c.id === drawnCard.id);
+    const wasCorrect = guessedPosition === correctPosition;
+
+    const roundId = await roundDAO.createRound(gameId, cardId, roundNumber);
+    await roundDAO.updateRoundOutcome(roundId, wasCorrect, guessedPosition);
+
+    const revealedCardData = {
+      id: drawnCard.id,
+      title: drawnCard.title,
+      image: drawnCard.image,
+    };
+
+    if (wasCorrect) {
+      revealedCardData.index = drawnCard.index;
+    }
+
+    res.status(200).json({ wasCorrect, revealedCard: revealedCardData });
   } catch (err) {
     next(err);
   }
@@ -96,7 +147,10 @@ router.get("/next-number/:gameId", isLoggedIn, async (req, res, next) => {
 router.get("/lane-cards/:gameId", isLoggedIn, async (req, res, next) => {
   try {
     const cards = await roundDAO.getLaneCardsForGame(req.params.gameId);
-    res.json(cards);
+    const cardModels = cards.map(
+      (c) => new Card(c.id, c.title, c.image, c.cardIndex)
+    );
+    res.json(cardModels);
   } catch (err) {
     next(err);
   }
