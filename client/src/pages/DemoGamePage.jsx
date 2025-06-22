@@ -252,8 +252,6 @@ const DemoGamePage = () => {
                 {getModalTitle()}
               </h2>
 
-              {/* --- MODIFICATION START --- */}
-
               {/* 1. Conditional Message */}
               {roundResult.wasCorrect ? (
                 <p>
@@ -275,8 +273,6 @@ const DemoGamePage = () => {
                   </div>
                 </div>
               )}
-
-              {/* --- MODIFICATION END --- */}
 
               <div className="modal-actions">
                 <button onClick={playAgain} className="btn btn-primary">

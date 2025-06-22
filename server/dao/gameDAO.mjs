@@ -18,7 +18,6 @@ export async function endGame(gameId, result, totalCards) {
   await db.run(sql, [result, totalCards, gameId]);
 }
 
-// --- MODIFICATION START ---
 export async function abortGame(gameId) {
   const db = await dbPromise;
   const sql = `UPDATE games 
@@ -26,7 +25,6 @@ export async function abortGame(gameId) {
                WHERE id = ? AND status = 'ongoing'`;
   await db.run(sql, [gameId]);
 }
-// --- MODIFICATION END ---
 
 export async function getGameById(gameId) {
   const db = await dbPromise;

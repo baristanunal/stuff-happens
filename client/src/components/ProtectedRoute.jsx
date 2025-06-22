@@ -8,13 +8,15 @@ const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div>Loading session...</div>;
+    return null;
   }
 
   if (!user) {
+    // If loading is finished and there is still no user, then we redirect.
     return <Navigate to="/" replace />;
   }
 
+  // If loading is finished and there is a user, render the child component.
   return children;
 };
 

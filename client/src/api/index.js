@@ -22,6 +22,7 @@ async function fetchAPI(url, options = {}) {
   });
 
   if (!response.ok) {
+    // The special case for /users/me is no longer needed.
     if (response.status === 401 && url === "/users/login") {
       throw new Error("Wrong username/password combination.");
     }

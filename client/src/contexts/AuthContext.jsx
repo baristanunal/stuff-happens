@@ -14,9 +14,12 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkUserSession = async () => {
       try {
+        // Use the centralized API function to check the session.
         const currentUser = await api.checkSession();
         setUser(currentUser);
       } catch (error) {
+        // This will now only catch actual network errors or server issues.
+        console.error("Failed to check session:", error);
         setUser(null);
       } finally {
         setLoading(false);

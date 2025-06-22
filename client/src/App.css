@@ -345,7 +345,6 @@ h1.game-title {
   border: 2px solid var(--border-color);
 }
 
-/* --- MODIFICATION START --- */
 .drop-zone {
   height: 310px;
   flex: 0 0 40px;
@@ -366,7 +365,6 @@ h1.game-title {
   background-color: #0d6efd; /* A clear, vibrant blue */
   border-radius: 2px;
 }
-/* --- MODIFICATION END --- */
 
 .drawn-card-area {
   padding-left: 1rem;

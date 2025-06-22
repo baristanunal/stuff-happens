@@ -22,8 +22,13 @@ router.post("/login", async (req, res, next) => {
 
 // Get current session user
 router.get("/me", (req, res) => {
-  if (req.isAuthenticated()) res.json(req.user);
-  else res.status(401).json({ error: "Not authenticated" });
+  if (req.isAuthenticated()) {
+    res.json(req.user);
+  } else {
+    // Return a 200 status with null to avoid a console error on the client
+    // for an expected "not logged in" state.
+    res.status(200).json(null);
+  }
 });
 
 // Logout
