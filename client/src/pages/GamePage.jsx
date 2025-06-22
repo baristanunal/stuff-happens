@@ -13,6 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import * as api from "../api";
+import { useAuth } from "../contexts/AuthContext";
 import Card from "../components/Card";
 import Timer from "../components/Timer";
 import Lives from "../components/Lives";
@@ -35,7 +36,6 @@ const Draggable = ({ id, children, isLocked, isDragging }) => {
     </div>
   );
 };
-
 const DropZone = ({ id }) => {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
@@ -49,9 +49,9 @@ const DropZone = ({ id }) => {
 const GamePage = () => {
   const { gameId } = useParams();
   const navigate = useNavigate();
+  const { setActiveGameId } = useAuth();
   const initStarted = useRef(false);
 
-  // State Management
   const [gameStatus, setGameStatus] = useState("loading");
   const [laneCards, setLaneCards] = useState([]);
   const [displayLane, setDisplayLane] = useState([]);
@@ -72,8 +72,26 @@ const GamePage = () => {
 
   const sensors = useSensors(useSensor(PointerSensor));
 
+  // A ref is used to get the latest gameStatus inside the cleanup function,
+  // avoiding stale state issues.
+  const gameStatusRef = useRef(gameStatus);
   useEffect(() => {
+    gameStatusRef.current = gameStatus;
+  }, [gameStatus]);
+
+  // --- MODIFICATION START ---
+  // This effect now handles BOTH mechanisms for aborting a game.
+  useEffect(() => {
+    // 1. Register the active game with the context. This is for the logout case.
+    setActiveGameId(gameId);
+
+    // 2. The cleanup function runs when the component unmounts for ANY reason.
     return () => {
+      // Un-register the game from the context.
+      setActiveGameId(null);
+
+      // 3. For navigation or tab-close, send a beacon to abort.
+      // This is a reliable "fire-and-forget" request.
       if (
         gameStatusRef.current === "playing" ||
         gameStatusRef.current === "loading-next"
@@ -82,18 +100,13 @@ const GamePage = () => {
         navigator.sendBeacon(url);
       }
     };
-  }, [gameId]);
-
-  const gameStatusRef = useRef(gameStatus);
-  useEffect(() => {
-    gameStatusRef.current = gameStatus;
-  }, [gameStatus]);
+  }, [gameId, setActiveGameId]);
+  // --- MODIFICATION END ---
 
   useEffect(() => {
     if (initStarted.current) return;
     initStarted.current = true;
     const setupGame = async () => {
-      // ... (setupGame logic remains the same)
       try {
         const initialCards = [];
         const drawnIds = new Set();
@@ -134,13 +147,11 @@ const GamePage = () => {
     setupGame();
   }, [gameId, navigate]);
 
-  // Game Logic
   const processRoundResult = async (wasCorrect, revealedCard, isTimeout) => {
     const currentLives = wasCorrect ? lives : lives - 1;
     const currentRoundsWon = wasCorrect ? roundsWon + 1 : roundsWon;
     let title = wasCorrect ? "Round Won!" : "Wrong Prediction!";
     if (isTimeout) title = "Time's Up!";
-
     const titleClassName = wasCorrect ? "text-success" : "text-danger";
 
     setLives(currentLives);
@@ -149,17 +160,14 @@ const GamePage = () => {
     const finalLaneWithNewCard = [...laneCards, revealedCard].sort(
       (a, b) => (a.index ?? a.cardIndex) - (b.index ?? b.cardIndex)
     );
-
     if (wasCorrect) {
       setLaneCards(finalLaneWithNewCard);
     }
-
     if (currentLives === 0) {
       setDisplayLane(laneCards);
     } else {
       setDisplayLane(finalLaneWithNewCard);
     }
-
     if (currentLives === 0) {
       setGameStatus("game-lost");
       await api.endGame(gameId, "lost", laneCards.length);
@@ -200,7 +208,7 @@ const GamePage = () => {
       setModalInfo({
         title,
         message,
-        titleClassName, // Pass the class name to the modal
+        titleClassName,
         buttons: [
           {
             label: "Next Round",
@@ -220,7 +228,6 @@ const GamePage = () => {
   const handleLockAnswer = async (isTimeout = false) => {
     if (guessedPosition === null && !isTimeout) return;
     setIsLocked(true);
-
     try {
       const revealedCard = await api.getCardById(drawnCard.id);
       const correctLane = [...laneCards, revealedCard].sort(
@@ -230,16 +237,13 @@ const GamePage = () => {
         (c) => c.id === revealedCard.id
       );
       const wasCorrect = !isTimeout && guessedPosition === correctPosition;
-
       setRoundOutcome({ wasCorrect });
-
       const { roundId } = await api.createRound(
         gameId,
         drawnCard.id,
         nextRoundNumber
       );
       await api.updateRound(roundId, wasCorrect, guessedPosition);
-
       processRoundResult(wasCorrect, revealedCard, isTimeout);
     } catch (err) {
       console.error(err);
@@ -262,14 +266,12 @@ const GamePage = () => {
       );
       setLaneCards(sortedLane);
       setDisplayLane(sortedLane);
-
       const newDrawnCard = await api.drawNewCardForGame(gameId);
       const { nextRoundNumber: newRoundNum } = await api.getNextRoundNumber(
         gameId
       );
       setDrawnCard(newDrawnCard);
       setNextRoundNumber(newRoundNum);
-
       setIsCardPlaced(false);
       setGuessedPosition(null);
       setIsLocked(false);
@@ -286,6 +288,7 @@ const GamePage = () => {
       });
     }
   };
+
   const handleDragStart = (event) => {
     if (event.active.id !== drawnCard?.id) return;
     setActiveCard(drawnCard);
@@ -325,7 +328,6 @@ const GamePage = () => {
       onDragEnd={handleDragEnd}
     >
       <div className="game-page">
-        {}
         <div className="game-header">
           <h1 className="game-title">Game On!</h1>
           <p className="game-instructions">
@@ -422,7 +424,6 @@ const GamePage = () => {
             title={modalInfo.title}
             message={modalInfo.message}
             buttons={modalInfo.buttons}
-            // Pass the new prop here
             titleClassName={modalInfo.titleClassName}
           />
         )}

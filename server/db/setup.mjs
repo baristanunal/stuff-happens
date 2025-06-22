@@ -11,7 +11,6 @@ const users = [
 ];
 
 const cardData = [
-  /* ... card data remains the same ... */
   {
     title:
       "They say 'I love you' for the first time... right after you were 'intimate'. With a smirk.",
