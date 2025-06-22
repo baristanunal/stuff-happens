@@ -354,11 +354,7 @@ const runSetup = async () => {
         [aliceId, 6] // 3 initial + 3 won = 6
       );
       let game1Id = game1.lastID;
-      // Initial given cards (IDs 1, 2, 3)
-      await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 1, 0, 'given')`,
-        [game1Id]
-      );
+      // Initial given cards (IDs 2, 3, 4)
       await db.run(
         `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 2, 0, 'given')`,
         [game1Id]
@@ -367,29 +363,33 @@ const runSetup = async () => {
         `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 3, 0, 'given')`,
         [game1Id]
       );
-      // Round 1: lost (cardId 4, correct pos 3, guessed 1)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 4, 1, 'lost', 1)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 4, 0, 'given')`,
         [game1Id]
       );
-      // Round 2: won (cardId 5, correct pos 3)
+      // Round 1: lost (cardId 5, correct pos 3, guessed 1)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 5, 2, 'won', 3)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 5, 1, 'lost', 1)`,
         [game1Id]
       );
-      // Round 3: lost (cardId 6, correct pos 4, guessed 0)
+      // Round 2: won (cardId 6, correct pos 3)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 6, 3, 'lost', 0)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 6, 2, 'won', 3)`,
         [game1Id]
       );
-      // Round 4: won (cardId 7, correct pos 4)
+      // Round 3: lost (cardId 7, correct pos 4, guessed 0)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 7, 4, 'won', 4)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 7, 3, 'lost', 0)`,
         [game1Id]
       );
-      // Round 5: won (cardId 8, correct pos 5)
+      // Round 4: won (cardId 8, correct pos 4)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 8, 5, 'won', 5)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 8, 4, 'won', 4)`,
+        [game1Id]
+      );
+      // Round 5: won (cardId 9, correct pos 5)
+      await db.run(
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 9, 5, 'won', 5)`,
         [game1Id]
       );
 
@@ -399,11 +399,7 @@ const runSetup = async () => {
         [aliceId, 4] // 3 initial + 1 won = 4
       );
       let game2Id = game2.lastID;
-      // Initial given cards (IDs 9, 10, 11)
-      await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 9, 0, 'given')`,
-        [game2Id]
-      );
+      // Initial given cards (IDs 10, 11, 12)
       await db.run(
         `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 10, 0, 'given')`,
         [game2Id]
@@ -412,24 +408,28 @@ const runSetup = async () => {
         `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 11, 0, 'given')`,
         [game2Id]
       );
-      // Round 1: won (cardId 12, correct pos 3)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 12, 1, 'won', 3)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 12, 0, 'given')`,
         [game2Id]
       );
-      // Round 2: lost (cardId 13, correct pos 4, guessed 1)
+      // Round 1: won (cardId 13, correct pos 3)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 13, 2, 'lost', 1)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 13, 1, 'won', 3)`,
         [game2Id]
       );
-      // Round 3: lost (cardId 14, correct pos 4, guessed 2)
+      // Round 2: lost (cardId 14, correct pos 4, guessed 1)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 14, 3, 'lost', 2)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 14, 2, 'lost', 1)`,
         [game2Id]
       );
-      // Round 4: lost (cardId 15, correct pos 4, guessed 0)
+      // Round 3: lost (cardId 15, correct pos 4, guessed 2)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 15, 4, 'lost', 0)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 15, 3, 'lost', 2)`,
+        [game2Id]
+      );
+      // Round 4: lost (cardId 16, correct pos 4, guessed 0)
+      await db.run(
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 16, 4, 'lost', 0)`,
         [game2Id]
       );
 
@@ -439,11 +439,7 @@ const runSetup = async () => {
         [aliceId, 6] // 3 initial + 3 won = 6
       );
       let game3Id = game3.lastID;
-      // Initial given cards (IDs 16, 17, 18)
-      await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 16, 0, 'given')`,
-        [game3Id]
-      );
+      // Initial given cards (IDs 17, 18, 19)
       await db.run(
         `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 17, 0, 'given')`,
         [game3Id]
@@ -452,24 +448,28 @@ const runSetup = async () => {
         `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 18, 0, 'given')`,
         [game3Id]
       );
-      // Round 1: won (cardId 19, correct pos 3)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 19, 1, 'won', 3)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status) VALUES (?, 19, 0, 'given')`,
         [game3Id]
       );
-      // Round 2: won (cardId 20, correct pos 4)
+      // Round 1: won (cardId 20, correct pos 3)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 20, 2, 'won', 4)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 20, 1, 'won', 3)`,
         [game3Id]
       );
-      // Round 3: won (cardId 21, correct pos 5)
+      // Round 2: won (cardId 21, correct pos 4)
       await db.run(
-        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 21, 3, 'won', 5)`,
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 21, 2, 'won', 4)`,
+        [game3Id]
+      );
+      // Round 3: won (cardId 22, correct pos 5)
+      await db.run(
+        `INSERT INTO rounds (gameId, cardId, roundNumber, status, positionGuessed) VALUES (?, 22, 3, 'won', 5)`,
         [game3Id]
       );
     }
 
-    console.log("DB initialized with new game history for Alice.");
+    console.log("DB initialized.");
   } catch (err) {
     console.error("DB setup error:", err);
   }

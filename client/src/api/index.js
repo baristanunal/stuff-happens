@@ -1,4 +1,4 @@
-// File: client/src/api/index.js
+// client/src/api/index.js
 
 const BASE_URL = "http://localhost:3001/api";
 

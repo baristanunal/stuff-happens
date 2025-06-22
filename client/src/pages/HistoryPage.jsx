@@ -101,7 +101,6 @@ const HistoryPage = () => {
           ))}
         </div>
       )}
-      {/* 3. Add the Go Back button at the bottom */}
       <div className="page-bottom-actions">
         <button className="btn btn-primary" onClick={() => navigate(-1)}>
           Go Back
