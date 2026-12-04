@@ -1,3 +1,31 @@
+# Stuff Happens
+
+A single-player card game played in the browser. Each card describes an awkward or unlucky situation and has a hidden "misfortune index". You start with 3 cards in order. Each round you're dealt a new situation and have **30 seconds** to drag it into the right spot in your row. Place 3 cards correctly to win, but you only have **3 lives**. Logged-in players get full games with saved history, and visitors can try a one-round demo.
+
+![Gameplay](screenshots/gameplay-ss.png)
+
+**Tech stack:** React 19 + Vite, React Bootstrap and dnd-kit (drag and drop) on the frontend; Node.js, Express, Passport (session login) and SQLite on the backend.
+
+## Running locally
+
+Requires Node.js 18+.
+
+```bash
+# Backend (http://localhost:3001)
+cd server
+npm install
+node index.mjs
+
+# Frontend (http://localhost:5173), in a second terminal
+cd client
+npm install
+npm run dev
+```
+
+Log in with `alice` / `test123` (has 3 past games) or `bob` / `test123` (new user), or open the demo without logging in.
+
+---
+
 # Exam #1: "Stuff Happens"
 
 ## Student: s338210 UNAL BARIS TAN
